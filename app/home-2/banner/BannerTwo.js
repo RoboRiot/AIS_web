@@ -2,18 +2,20 @@
 import React from 'react';
 import styles from "./banner.module.scss"
 import Link from "next/link"
-import Image from "next/image";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination, EffectFade, Navigation } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import 'swiper/css/effect-fade';
-import bannerImageFour from "@/public/assets/images/bannerslider4.jpg";
-import bannerImageFive from "@/public/assets/images/bannerslider5.jpg";
-import bannerImageSix from "@/public/assets/images/bannerslider6.jpg";
+import small4 from "./images/slide-4-768.webp";
+import large4 from "./images/slide-4-1920.webp";
+import small5 from "./images/slide-5-768.webp";
+import large5 from "./images/slide-5-1920.webp";
+import small6 from "./images/slide-6-768.webp";
+import large6 from "./images/slide-6-1920.webp";
 
-const bannerImageList = [bannerImageFour, bannerImageFive, bannerImageSix];
+const bannerImageList = [[small4, large4], [small5, large5], [small6, large6]];
 
 export default function BannerTwo() {
     const [activeIndex, setActiveIndex] = React.useState(0);
@@ -45,19 +47,22 @@ export default function BannerTwo() {
                         className="mySwiper"
                         >
                         {
-                            bannerImageList.map((image,index)=>{
+                            bannerImageList.map(([small, large],index)=>{
                                 return(
                                     <SwiperSlide key={`banner-${index}`} style={{ position: "relative", width: '100%', height: '100%' }} className="flex items-center">
                                         {index === activeIndex && (
-                                            <Image
-                                                src={image}
+                                            // Pre-sized static assets keep cold image transforms off the production server.
+                                            // eslint-disable-next-line @next/next/no-img-element
+                                            <img
+                                                src={large.src}
+                                                srcSet={`${small.src} ${small.width}w, ${large.src} ${large.width}w`}
+                                                sizes="100vw"
+                                                width={large.width}
+                                                height={large.height}
                                                 alt=""
                                                 aria-hidden="true"
-                                                fill
-                                                priority={index === 0}
-                                                quality={82}
-                                                sizes="100vw"
-                                                style={{ objectFit: "cover" }}
+                                                fetchPriority={index === 0 ? "high" : "auto"}
+                                                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
                                             />
                                         )}
                                     </SwiperSlide>

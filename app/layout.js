@@ -11,7 +11,7 @@ import AosInitializer from "@/components/animations/AosInitializer";
 import ClientRouteRecovery from "@/components/errors/ClientRouteRecovery";
 import { DEFAULT_SOCIAL_IMAGES } from "@/app/data/siteMetadata";
 import { GOOGLE_TAG_MANAGER_SCRIPT, GOOGLE_TAG_MANAGER_NOSCRIPT_URL } from "@/app/data/googleTagManager.mjs";
-import { BUSINESS_PHONE_E164, SUPPORT_PHONE_E164 } from "@/app/data/businessContact.mjs";
+import { BUSINESS_PHONE_E164 } from "@/app/data/businessContact.mjs";
 
 const siteName = "Advanced Imaging Services";
 const geologica = Geologica({
@@ -82,11 +82,6 @@ const siteJsonLd = {
       contactPoint: [{
         "@type": "ContactPoint",
         telephone: BUSINESS_PHONE_E164,
-        contactType: "sales",
-        areaServed: "US",
-      }, {
-        "@type": "ContactPoint",
-        telephone: SUPPORT_PHONE_E164,
         contactType: "customer service",
         areaServed: "US",
       }],

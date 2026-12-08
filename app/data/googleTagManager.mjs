@@ -5,6 +5,8 @@ export const GOOGLE_TAG_MANAGER_ID = "GTM-MQJJ4Z5S";
 export const GOOGLE_TAG_MANAGER_NOSCRIPT_URL =
   `https://www.googletagmanager.com/ns.html?id=${GOOGLE_TAG_MANAGER_ID}`;
 
+// Keep site-consent-v1 so GTM's legacy page-load phone tag stays disabled.
+// The site does not emit ais_call_tracking_ready, keeping the business number fixed.
 // This runs before hydration, so apply the same eligibility and consent policy as GA.
 export const GOOGLE_TAG_MANAGER_SCRIPT = `
 (function(w,d,s,l,i){

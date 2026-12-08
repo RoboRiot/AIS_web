@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { classifyLeadIntent, getBusinessFormType } from "../app/data/leadIntent.mjs";
 import { ATTRIBUTION_RETENTION_MS, ATTRIBUTION_HISTORY_KEY, readAttributionHistory, normalizeAttributionHistory } from "../app/data/attributionHistory.mjs";
 import { MARKETING_CONSENT_KEY, marketingConsent } from "../app/data/marketingConsent.mjs";
-import { normalizeForwardingNumber, BUSINESS_PHONE, BUSINESS_PHONE_HREF, createPhoneNumberReplacement, getPhoneClickMeasurement } from "../app/data/websiteCallTracking.mjs";
+import { getPhoneClickMeasurement } from "../app/data/websiteCallTracking.mjs";
+import { BUSINESS_PHONE_HREF } from "../app/data/businessContact.mjs";
 import { createLeadEventDispatcher } from "../app/data/browserGoogleAnalytics.mjs";
 import { getCatalogIdentifiers, getCampaignReadinessIssues } from "../app/data/catalogProductQuality.mjs";
 
@@ -53,39 +54,6 @@ test("consent respects privacy signals, unknown preferences and expiration", () 
   assert.equal(marketingConsent({ storage, now, navigator: { globalPrivacyControl: true } }), "denied");
   assert.equal(marketingConsent({ storage, now, navigator: { doNotTrack: "1" } }), "denied");
   assert.equal(marketingConsent({ storage, now: now + 181 * 86400000 }), "unknown");
-});
-
-test("forwarding callback validates matching displayed/dialed US numbers", () => {
-  assert.deepEqual(normalizeForwardingNumber("(800) 555-0123", "18005550123"), { text: "(800) 555-0123", href: "tel:+18005550123" });
-  assert.equal(normalizeForwardingNumber("(800) 555-0123", "18005550124"), null);
-  assert.equal(normalizeForwardingNumber("bad", "javascript:alert(1)"), null);
-});
-
-test("number replacement preserves CTA text and restores original links on withdrawal", () => {
-  const text = { nodeValue: `Call ${BUSINESS_PHONE}`, isConnected: true };
-  const anchor = { isConnected: true, href: BUSINESS_PHONE_HREF,
-    getAttribute(key) { return this[key] ?? null; }, setAttribute(key, value) { this[key] = value; },
-    removeAttribute(key) { delete this[key]; } };
-  const document = { querySelectorAll: () => anchor.href === BUSINESS_PHONE_HREF ? [anchor] : [],
-    createTreeWalker() { let seen = false; return { nextNode() { if (seen) return null; seen = true; return text; } }; } };
-  const replacement = createPhoneNumberReplacement(document);
-  replacement.apply(normalizeForwardingNumber("(800) 555-0123", "18005550123"));
-  assert.equal(text.nodeValue, "Call (800) 555-0123");
-  assert.equal(anchor.href, "tel:+18005550123");
-  assert.deepEqual(getPhoneClickMeasurement({ element: anchor, consent: "granted", tagState: "loaded" }), {
-    marketing_consent: "granted", google_tag_state: "loaded", call_number_type: "google_forwarding",
-  });
-  // A React rerender may restore the original href on an existing element.
-  anchor.href = BUSINESS_PHONE_HREF;
-  text.nodeValue = `Call ${BUSINESS_PHONE}`;
-  replacement.apply(normalizeForwardingNumber("(800) 555-0123", "18005550123"));
-  assert.equal(anchor.href, "tel:+18005550123");
-  assert.equal(text.nodeValue, "Call (800) 555-0123");
-  replacement.restore();
-  assert.equal(text.nodeValue, `Call ${BUSINESS_PHONE}`);
-  assert.equal(anchor.href, BUSINESS_PHONE_HREF);
-  assert.equal(anchor.getAttribute("data-ais-forwarding-href"), null);
-  assert.equal(getPhoneClickMeasurement({ element: anchor, consent: "denied" }).call_number_type, "business_number");
 });
 
 test("phone-click diagnostics never imply a confirmed lead or expose phone numbers", () => {

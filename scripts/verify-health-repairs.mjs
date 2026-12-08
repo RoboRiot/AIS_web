@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { BUSINESS_PHONE_HREF, SUPPORT_PHONE_HREF } from "../app/data/businessContact.mjs";
+import { BUSINESS_PHONE, BUSINESS_PHONE_HREF } from "../app/data/businessContact.mjs";
 import { serviceLandingPages, trailerLandingPages } from "../app/data/serviceLandingPages.js";
 import { verificationRequest } from "./lib/site-verification.mjs";
 
@@ -36,8 +36,10 @@ for (const path of ["/", "/about", "/contact", "/service-request", "/parts", "/p
   assert.equal(response.status, 200, path);
   const html = await response.text();
   assert.ok(html.includes(BUSINESS_PHONE_HREF), `${path}: approved business phone link must render`);
-  assert.ok(html.includes(SUPPORT_PHONE_HREF), `${path}: existing-customer phone link must render`);
-  assert.ok(html.includes("New Customers") && html.includes("Existing Customers"), `${path}: customer labels must render`);
+  assert.ok(html.includes(BUSINESS_PHONE), `${path}: approved business phone must be visible`);
+  const phoneLinks = [...html.matchAll(/href="(tel:[^"]+)"/g)].map((match) => match[1]);
+  assert.ok(phoneLinks.every((href) => href === BUSINESS_PHONE_HREF), `${path}: all phone links must use the approved number`);
+  assert.ok(!html.includes("New Customers") && !html.includes("Existing Customers"), `${path}: obsolete customer phone labels must not render`);
   assert.ok(response.headers.get("content-security-policy").includes("https://*.google-analytics.com"));
   checks.push({ path, status: response.status, release: response.headers.get("x-ais-release") });
 }

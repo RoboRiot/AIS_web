@@ -41,21 +41,21 @@ test("cleans malformed imported description separators", () => {
 });
 
 test("removes legacy call-for-pricing numbers from public descriptions", () => {
-  assert.equal(
-    cleanCatalogDescription(
-      "Gradient power supply Call for Pricing: (800) 200-3583"
-    ),
-    "Gradient power supply"
-  );
+  for (const number of ["(800) 200-3583", "559-537-6851", "559-366-3533"]) {
+    assert.equal(
+      cleanCatalogDescription(`Gradient power supply Call for Pricing: ${number}`),
+      "Gradient power supply"
+    );
+  }
   assert.equal(
     cleanCatalogDescription("For support call 800-200-3583."),
     "For support call (800) 200-3583."
   );
 });
 
-test("normalizes public numbers without merging sales and customer support", () => {
-  for (const number of ["(559) 537-6851", "559-537-6851", "+15595376851", "559.537.6851"]) {
-    assert.equal(cleanCatalogDescription(`For support call ${number}.`), "For support call (559) 537-6851.");
+test("normalizes all former site numbers to the single public contact number", () => {
+  for (const number of ["(559) 537-6851", "559-537-6851", "+15595376851", "559.537.6851", "(559) 366-3533", "5593663533", "+15593663533", "+18002003583", "800-200-3583"]) {
+    assert.equal(cleanCatalogDescription(`For support call ${number}.`), "For support call (800) 200-3583.");
   }
   assert.equal(cleanCatalogDescription("Call the manufacturer at (800) 555-0123."), "Call the manufacturer at (800) 555-0123.");
 });

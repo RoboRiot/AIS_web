@@ -14,7 +14,7 @@ import { FORM_LIMITS, sanitizeLeadForm } from '@/components/utils/formSecurity';
 import { submitLead } from '@/components/utils/submitLead';
 import { announceFormOpen, createLeadId, trackWebsiteEvent } from '@/components/utils/analytics';
 import { inferLeadFormType, requiresContactPhone } from '@/app/data/leadIntent.mjs';
-import { BUSINESS_PHONE, SUPPORT_PHONE, SUPPORT_PHONE_HREF } from '@/app/data/businessContact.mjs';
+import { BUSINESS_PHONE, BUSINESS_PHONE_HREF } from '@/app/data/businessContact.mjs';
 import CustomerPhoneLinks from '@/components/contact/CustomerPhoneLinks';
 import useLocalFormPreview from '@/components/forms/useLocalFormPreview';
 
@@ -229,7 +229,7 @@ export default function Contact() {
           <p>{copy.intro}</p>
           {formType === "service_request" && (
             <p className={styles.urgent_note}>
-              Scanner down now? Call <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a> for immediate remote support.
+              Scanner down now? Call <a href={BUSINESS_PHONE_HREF}>{BUSINESS_PHONE}</a> for immediate remote support.
             </p>
           )}
         </div>

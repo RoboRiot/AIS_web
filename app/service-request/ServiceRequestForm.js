@@ -14,7 +14,7 @@ import { shouldTrackLeadConversion } from "@/app/data/leadAnalytics.mjs";
 import { postLeadWithRetry } from "@/app/data/leadSubmission.mjs";
 import { COUNTRIES } from "./countries";
 import styles from "./serviceRequest.module.scss";
-import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/app/data/businessContact.mjs";
+import { BUSINESS_PHONE, BUSINESS_PHONE_HREF } from "@/app/data/businessContact.mjs";
 import useLocalFormPreview from "@/components/forms/useLocalFormPreview";
 
 const MANUFACTURERS = [
@@ -208,7 +208,7 @@ export default function ServiceRequestForm() {
     try {
       const token = await executeRecaptcha(recaptchaSiteKey, "service_request");
       if (!token) {
-        const error = new Error(`The security check could not finish. Please reload and try again, or call ${SUPPORT_PHONE}.`);
+        const error = new Error(`The security check could not finish. Please reload and try again, or call ${BUSINESS_PHONE}.`);
         error.code = "recaptcha_token";
         throw error;
       }
@@ -288,7 +288,7 @@ export default function ServiceRequestForm() {
           <aside className={styles.emergencyCard}>
             <span>Scanner down now?</span>
             <strong>Call for immediate remote support</strong>
-            <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a>
+            <a href={BUSINESS_PHONE_HREF}>{BUSINESS_PHONE}</a>
             <small>Available for urgent MRI, CT, and PET/CT issues.</small>
           </aside>
         </div>

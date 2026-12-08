@@ -7,7 +7,6 @@ import { analyticsPageUrl, analyticsReferrerUrl } from "@/app/data/analyticsPriv
 import { ensureGoogleAnalytics } from "@/app/data/browserGoogleAnalytics.mjs";
 import { startGoogleTagLoader } from "@/app/data/googleTagLoader.mjs";
 import { trackWebsiteEvent } from "@/components/utils/analytics";
-import WebsiteCallTracking from "./WebsiteCallTracking";
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-L0236JT5N3";
 
@@ -51,6 +50,5 @@ export default function GoogleAnalytics() {
     setReady(true);
   }, [enabled]);
 
-  if (!measurementId || !enabled) return null;
-  return <WebsiteCallTracking enabled={enabled && ready} />;
+  return null;
 }

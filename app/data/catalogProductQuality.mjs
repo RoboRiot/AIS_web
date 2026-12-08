@@ -1,8 +1,8 @@
 import { getVerifiedLegacyMetadata } from "./legacyCatalogMetadata.mjs";
-import { BUSINESS_PHONE, SUPPORT_PHONE } from "./businessContact.mjs";
+import { BUSINESS_PHONE } from "./businessContact.mjs";
 
 const cleanValue = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
-const catalogPhonePattern = /(?:\+?1[-.\s]?)?(?:\(?800\)?[-.\s]*200[-.\s]*3583|\(?559\)?[-.\s]*537[-.\s]*6851)/gi;
+const catalogPhonePattern = /(?:\+?1[-.\s]?)?(?:\(?800\)?[-.\s]*200[-.\s]*3583|\(?559\)?[-.\s]*(?:537[-.\s]*6851|366[-.\s]*3533))/gi;
 
 const hiddenValues = new Set(["hidden", "private", "draft", "unpublished"]);
 const placeholderNames = new Set([
@@ -59,8 +59,8 @@ export const cleanCatalogDescription = (value) =>
   cleanValue(value)
     .replace(/\?{2,}/g, " ")
     .replace(/(?:Description:\s*){2,}/gi, "Description: ")
-    .replace(/\s*Call for Pricing:\s*(?:\+?1[-.\s]?)?\(?800\)?[-.\s]*200[-.\s]*3583/gi, " ")
-    .replace(catalogPhonePattern, (number) => number.replace(/\D/g, "").endsWith("8002003583") ? SUPPORT_PHONE : BUSINESS_PHONE)
+    .replace(new RegExp(`\\s*Call for Pricing:\\s*${catalogPhonePattern.source}`, "gi"), " ")
+    .replace(catalogPhonePattern, BUSINESS_PHONE)
     .replace(/\s+/g, " ")
     .trim();
 

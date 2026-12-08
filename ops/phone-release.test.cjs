@@ -26,9 +26,11 @@ function fixture(initial,log='',options={}){
   }};
   const context=vm.createContext({Buffer,console:{log(){}},process:{},setTimeout,testOptions:options,
     require:id=>id==='node:fs'?fakeFs:id==='node:child_process'?fakeCp:require(id),module:{exports:{}}});
-  const code=original.replace(/main\(\)\.catch\(error=>\{console\.error\(error\.message\);process\.exitCode=1;\}\);\s*$/,
+  let code=original.replace(/main\(\)\.catch\(error=>\{console\.error\(error\.message\);process\.exitCode=1;\}\);\s*$/,
     'ready=async()=>{};smoke=async()=>{if(testOptions.failDuringSmoke)testOptions.browserFailed=true;};module.exports={rollback,checkRuntimeLog,assertCandidatePhones,assertArtifactPins,finalize};');
   assert.notEqual(code,original,'Entry point must be removed before isolated test');
+  if(options.pendingPin==='manifest')code=code.replace(/const artifactManifestSha256 = '[^']+';/,"const artifactManifestSha256 = 'PENDING_VERIFIED_MANIFEST_SHA256';");
+  if(options.pendingPin==='workflow')code=code.replace(/const artifactWorkflowRunId = '[^']+';/,"const artifactWorkflowRunId = 'PENDING_VERIFIED_WORKFLOW_RUN_ID';");
   vm.runInContext(code,context);return{run:()=>context.module.exports.rollback(),finalize:()=>context.module.exports.finalize(),checkLog:p=>context.module.exports.checkRuntimeLog(p),checkPhones:body=>context.module.exports.assertCandidatePhones(body,'/contact'),checkPins:()=>context.module.exports.assertArtifactPins(),calls,writes};
 }
 test('rollback restores captured release if candidate is present',async()=>{
@@ -66,8 +68,11 @@ test('candidate phone gate accepts only the single business number and rejects s
 });
 
 test('pending artifact verification blocks deployment preparation without any side effects',()=>{
-  const f=fixture([]);assert.throws(()=>f.checkPins(),/Verified artifact manifest SHA-256 is pending/);
-  assert.equal(f.calls.length,0);assert.equal(f.writes.length,0);
+  assert.doesNotThrow(()=>fixture([]).checkPins());
+  for(const [pendingPin,message] of [['manifest',/Verified artifact manifest SHA-256 is pending/],['workflow',/Verified artifact workflow run ID is pending/]]){
+    const f=fixture([],'',{pendingPin});assert.throws(()=>f.checkPins(),message);
+    assert.equal(f.calls.length,0);assert.equal(f.writes.length,0);
+  }
 });
 
 test('finalization rejects browser failure before or during final smoke even with prior acceptance',async()=>{

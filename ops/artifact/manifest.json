@@ -6,34 +6,253 @@
   },
   "checks": {
     "tests": {
-      "repository": 236,
+      "repository": 222,
       "recovery": 9
     },
     "lint": "passed",
-    "publicSitemapDocuments": 84
+    "publicSitemapDocuments": 84,
+    "phoneBrowser": {
+      "release": "45569d651422-linux-20261208",
+      "localOnly": true,
+      "externalRequestsBlocked": true,
+      "productData": "read-only public catalog fixture",
+      "productionVerified": false,
+      "checks": [
+        {
+          "width": 1440,
+          "path": "/",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/",
+          "label": "consent denied",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/",
+          "label": "consent granted",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/about",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 1440,
+          "path": "/contact",
+          "label": "client navigation with consent",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/contact",
+          "label": "consent denied",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/contact",
+          "label": "consent granted",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/contact",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/parts",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 1440,
+          "path": "/products/magnet-inspection-camera-for-mri-scanner-10621769-sc4494d022cdb9-10621769--id-5343343439344430323243444239",
+          "label": "product full page with public catalog fixture",
+          "phoneLinks": 5
+        },
+        {
+          "width": 1440,
+          "path": "/services",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 1440,
+          "path": "/service-request",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/services/ct-service",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/services/mri-service",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 1440,
+          "path": "/trailers",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 1440,
+          "path": "/trailers/mobile-ct-trailer-rental",
+          "label": "direct render",
+          "phoneLinks": 6
+        },
+        {
+          "width": 1440,
+          "path": "/trailers/mobile-mri-trailer-rental",
+          "label": "direct render",
+          "phoneLinks": 6
+        },
+        {
+          "width": 390,
+          "path": "/",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/",
+          "label": "consent denied",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/",
+          "label": "consent granted",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/",
+          "label": "mobile menu",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/about",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 390,
+          "path": "/contact",
+          "label": "client navigation with consent",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/contact",
+          "label": "consent denied",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/contact",
+          "label": "consent granted",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/contact",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/parts",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 390,
+          "path": "/products/magnet-inspection-camera-for-mri-scanner-10621769-sc4494d022cdb9-10621769--id-5343343439344430323243444239",
+          "label": "product full page with public catalog fixture",
+          "phoneLinks": 5
+        },
+        {
+          "width": 390,
+          "path": "/services",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 390,
+          "path": "/service-request",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/services/ct-service",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/services/mri-service",
+          "label": "direct render",
+          "phoneLinks": 4
+        },
+        {
+          "width": 390,
+          "path": "/trailers",
+          "label": "direct render",
+          "phoneLinks": 3
+        },
+        {
+          "width": 390,
+          "path": "/trailers/mobile-ct-trailer-rental",
+          "label": "direct render",
+          "phoneLinks": 6
+        },
+        {
+          "width": 390,
+          "path": "/trailers/mobile-mri-trailer-rental",
+          "label": "direct render",
+          "phoneLinks": 6
+        }
+      ]
+    }
   },
-  "release": "3ade25407bc1-linux-20261203",
-  "sourceRevision": "3ade25407bc16c1caaebee2ee5d31012c562b236",
+  "release": "45569d651422-linux-20261208",
+  "sourceRevision": "45569d6514223aa2ac4dc94489dbfce34929e08c",
   "nodeVersion": "v22.23.4",
   "platform": "linux",
   "arch": "x64",
   "archive": "release.tar.gz",
-  "sizeBytes": 4783316,
-  "sha256": "fbf7d6ac0a336a466cf80a4c53708e71a139c8ce2c77f61e78c444d5e88e0645",
+  "sizeBytes": 5112031,
+  "sha256": "b349a1f7e81ac72f8a1b7d87c969b273d4fb27f75be11ee805bc569bd58ccbf8",
   "publicConfigSha256": {
     "NEXT_PUBLIC_RECAPTCHA_SITE_KEY": "7c5325217329a2e8847d34e36a6d2af5e5122a32826fcaabd93b7eb56c28f88a"
   },
-  "workflowRunId": "47174856421",
+  "workflowRunId": "48154936709",
   "transport": {
     "algorithm": "AES-256-GCM",
     "wrap": "RSA-OAEP-SHA256",
     "file": "release.tar.gz.enc",
-    "sha256": "5256e85672543e41b0f3597b35f293f1280d7ffacc15627678619f22cc79dae7",
-    "sizeBytes": 4783316,
-    "ivBase64": "T33qeFQauhkuMsxD",
-    "tagBase64": "CNBRBoTbCELRZdFukZyxng==",
-    "serverWrappedKeyBase64": "vtb938iJrAPD3XPAsQ90nrEe0kyR453xVid6lIRzG7fIjocbbQJ+lgclghPwU7iPbQ27Zj+Xr45zZ5tE2eHEw9QklcvAR93vb2ktryt3q6dTTlK4RTYhxownjIrnCe7QqRfecjtYypnKnvVDuIJDEASQzlP6j3wMbmL5PHJAD0P1OMo7Om7jlNkpjdFNe8Y4oVhhFTBVXLmnPl9kNqcZY9NslQrT732glevwuK43AYb39la83LHCFa0eawzsi5maa1WTXG46BQBNHPtw8c9wn+SBcboiiNFofX4Jxtc4yIqo6wu2U+etY40vWZ/tb934PhuKaOQwsKvyeLiziSlJUYo16WEJyhj1A9XVhX6a9HqxoZwxpDC+eNyQy5n3FspKoKh39Pfifo+guP6UrCu7ara0FqNo57OPI4R5t6GUdeueiby2bsaW5cmOhZPaxCGWX+Q1phcyoSj6rJoaW+BTLKV1X17cAC9796PK9lB6jO3uG7qGpOrmciZFJc7RI0cK",
+    "sha256": "48f8da648962b235f0cf5b040d7fff55cdc72ea44915c6be136930a6961dc0b8",
+    "sizeBytes": 5112031,
+    "ivBase64": "bwvm3+XNeikCqTkS",
+    "tagBase64": "xTAUlJqxQpiEdhUCzE/yKQ==",
+    "serverWrappedKeyBase64": "kTZOXkecUjAsOz4BPmVwL5i2zwJTjtrmLuYVghc+eTJ198CyT1a1gr4ityMRXCEoe+i2KNzsHX13XGUsjjMGRklXzdjrdnxCtBDeNoMmPI/Fa4jInGEghCchxktLOXEkHWc2VMJTlTfF9hI5u+ONqdmUAZ/LpyotLVAMJ0JeyXS0DM3RqvSaT/6F/71ki36GvZGGEftFCkp86WTKRIiCb+AxCtUaNFzxzMIzTdqpPQ47T/3MC3jwn4c9oZkNgTXZmpXE0I3UQdoENydkH557ARJBvVivgAPNT9BTEOnnnF7xc+iwJn24xozUMgMJc808UAZBl/l7dOsNCRdS5H0NqUGXgC8+gUcOhd5Oa6G/6L88Keycs+O4NDtVchjRqt3yznFhLHQ1lEZnFidVbItLYL+uUTwAk+L0Fh8ZAtDJ/6hFmP0u8xnead6z1RksJx0KvdNfiJXFonAv7WI2/cGTeJRkzjQ8t2DWulQToEclRIr/DxL47bDoTKQPNrfp+hOt",
     "serverPublicKeySha256": "49fdcd0d2cb9dce16ecc323f4ba1ae2e860e9d648ee23eb3ec1f4a09aac40869",
-    "localWrappedKeyBase64": "CG1Lc3jLfNgBfTJ+BT+cNOoggnIR9ItV9s4o30+sxAujqCsw9a3yFh5hO1qQE0jf5oojTDPhBQjh3Cksyp+ZBjJ79bdLAoshyKHrgnKMfwhFqB42r7vnZSv2Gg01qOkXAQZylX9OU1yMnW9krHdyhFSk+M20YxGGyLk8JDBKVQfo/6wP+HHiCbM8m66SQ7Jw+JBpV1xZ00IIGrNuLVZ6cPEYCJNd8Hmv4G/P9hc+TabMY2GEA/T6b9nbbXpwGFSthrPCAaUazL1gArBX4/q+bnk8+qQmPUtdnOwJPUNZuVf3PFYCYfQIlj0g0VRFHwfQPSJZLtL+x39ErxRZGEyRqdKPNQVsnox99VXI9NPMQx+zp/hMyhb0NS2WhEznCqXdB+wAX8F0TxL3EKP075+jLSZ+rBoyDqTNSQ8dnt54RQmzfgegnd/7kgA33HUtRUhtUK/sc6jdmkLP2OXFgWG/M+OEnyuU+IP5pJN6kVNQ4dBtICH0I6XAUPMKnsgZjpci"
+    "localWrappedKeyBase64": "m+FogStpRErotY4T9yhckYxK3u24SufhOJ7fmTOkmW/YZXhE/3JO+JAulqfW21eOEiBmfW6l+vLLNZf/UfPo7XJwwsWQDGfyiYszMbeKpvhyvL5Z23QRSyBVSL48T7nkfiM6V1pq7IDz5bGqhw9PVw0yc4sYG82Aq6UwMX1pCCWpnxABEvn6pb8J1cxSFWqvxIEyCpQ5sWgB7AsMiVFumKnIocFeYhH46YXLTY04UbRtL2AZRfWVU6MZtiymPDuHwsJn+6nuLuyXDt+Ub0+wCIiFNXB1mSx7vKZsLUHD6CZ/7mfLkMcgMv+2e5VPBbfTq2yJknlSkTBiOApvhnvhUh1mSD6ho+3iULqMRgN09IbHsL+vj9SgmO0SxJ1d9ZNgzfvXZdqkpb1SbWuj8bO3gFU0xXrpjyEhCYQNVZOBIV8koF1/sq684HP9ryEKnCjOJ7XZVZ8G310yfDDh9M4SQxyqsI38yxGM80x52WWvOQB3wQriygneEpZSf5ChXovN"
   }
 }

@@ -13,8 +13,8 @@ const release = '45569d651422-linux-20261208';
 const source = '45569d6514223aa2ac4dc94489dbfce34929e08c';
 // Replace only after independently verifying the exact CI artifact and run.
 // Every staging/deployment operation fails closed while any pin is pending.
-const artifactManifestSha256 = 'PENDING_VERIFIED_MANIFEST_SHA256';
-const artifactWorkflowRunId = 'PENDING_VERIFIED_WORKFLOW_RUN_ID';
+const artifactManifestSha256 = '541cac9f5eb6b9d6f2f25a46f9394dbe31a17f3f34453fe12e3de614859e8339';
+const artifactWorkflowRunId = '48154936709';
 const oldRelease = '212f075d1198-linux-20261123';
 const node = '/root/ais-release-0bfb9ed-20261109/runtime/node-v22.23.4-linux-x64/bin/node';
 const nginxFile = '/etc/nginx/sites-available/ais_web';

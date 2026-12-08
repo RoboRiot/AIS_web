@@ -19,6 +19,9 @@ const oldRelease = '212f075d1198-linux-20261123';
 const node = '/root/ais-release-0bfb9ed-20261109/runtime/node-v22.23.4-linux-x64/bin/node';
 const nginxFile = '/etc/nginx/sites-available/ais_web';
 const MiB = 1024 ** 2;
+// The prebuilt 5.1 MB package reuses dependencies, runs no host build/install,
+// and replaces the sole app process; 300 MiB reserves room for staging/cutover.
+const preparationReserve = 300 * MiB;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 const run = (command, args, options = {}) => cp.execFileSync(command, args, {encoding:'utf8',maxBuffer:16*MiB,...options});
 const pm2 = args => run('pm2', args);
@@ -70,7 +73,7 @@ async function smoke(port, identity) {
 }
 function capture() {
   assert(!fs.existsSync(stage),'Existing stage must be inspected, not overwritten');
-  const p=assertOld();assert(disk()>1.35*1024**3,'Staging disk gate');assert(available()>=350*MiB,'Staging RAM gate');
+  const p=assertOld();assert(disk()>1.35*1024**3,'Staging disk gate');assert(available()>=preparationReserve,'Staging RAM gate');
   const previous=JSON.parse(fs.readFileSync(oldStage+'/ecosystem.candidate.private.json'));
   const config=previous.apps[0], e=p.pm2_env;
   assert.equal(previous.apps.length,1);assert.equal(config.name,p.name);assert.equal(config.cwd,e.pm_cwd);
@@ -168,7 +171,7 @@ async function cutover() {
   const before=assertOld(),artifact=read('artifact-ready.json');
   assert(artifact.release===release&&artifact.source===source);
   assert.equal(sha(fs.readFileSync(nginxFile)),read('baseline.json').nginxSha256,'nginx drift');
-  assert(available()>=350*MiB,'Pre-cutover memory reserve');assert(disk()>1024**3);candidateConfig();
+  assert(available()>=preparationReserve,'Pre-cutover memory reserve');assert(disk()>1024**3);candidateConfig();
   await smoke(3000,oldRelease);
   const offsets=['/var/log/nginx/access.log','/var/log/nginx/error.log'].map(file=>({file,inode:fs.statSync(file).ino,offset:fs.statSync(file).size}));
   write('cutover-offsets.json',offsets,true);

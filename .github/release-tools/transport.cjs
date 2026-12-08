@@ -3,7 +3,7 @@ const [mode,directory,configFile]=process.argv.slice(2);
 const p=f=>path.join(directory,f);
 const m=JSON.parse(fs.readFileSync(p('manifest.json')));
 const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
-assert.equal(m.release,'3ade25407bc1-linux-20261203');assert.equal(m.sourceRevision,'3ade25407bc16c1caaebee2ee5d31012c562b236');
+assert.equal(m.release,'45569d651422-linux-20261208');assert.equal(m.sourceRevision,'45569d6514223aa2ac4dc94489dbfce34929e08c');
 const aad=Buffer.from('AIS memory reliability release\n'+m.release+'\n'+m.sourceRevision,'utf8');
 const params={oaepHash:'sha256',padding:crypto.constants.RSA_PKCS1_OAEP_PADDING};
 if(mode==='encrypt'){

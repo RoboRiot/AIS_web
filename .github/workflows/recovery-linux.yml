@@ -81,7 +81,7 @@ jobs:
             sleep 1
           done
           "${isolated[@]}" npm install --prefix "$RUNNER_TEMP/browser-test" --ignore-scripts --no-audit --no-fund --save-exact playwright-core@1.56.1
-          "${isolated[@]}" "NODE_PATH=$RUNNER_TEMP/browser-test/node_modules" "CHROME=$(command -v google-chrome)" "RUNNER_TEMP=$RUNNER_TEMP" "RELEASE=$RELEASE" xvfb-run --auto-servernum node "$RUNNER_TEMP/verify-phone.cjs"
+          "${isolated[@]}" "NODE_PATH=$RUNNER_TEMP/browser-test/node_modules" "CHROME=$(command -v google-chrome)" "RUNNER_TEMP=$RUNNER_TEMP" "RELEASE=$RELEASE" xvfb-run --auto-servernum node "$RUNNER_TEMP/verify-phone.cjs" || { cat "$RUNNER_TEMP/runtime-phone-preflight.log"; exit 1; }
           "${isolated[@]}" node --input-type=module - <<'JS'
           import assert from 'node:assert/strict';
           import {request} from 'node:http';

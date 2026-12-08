@@ -1,4 +1,6 @@
 'use strict';
+// register() starts its own loader worker; do not recursively install preloads.
+if (!require('node:worker_threads').isMainThread) return;
 // Local browser preflight only. This read-only public-catalog fixture is loaded
 // from RUNNER_TEMP, never copied into the built release or used in production.
 const assert = require('node:assert/strict');
@@ -30,6 +32,23 @@ function collection(name) {
 }
 const db = { collection, batch: forbidden, runTransaction: forbidden };
 const adminApp = Object.freeze({ name: 'AIS_LOCAL_PUBLIC_CATALOG_FIXTURE' });
+const fixtureSymbol = 'ais.phone.browser-preflight.fixture';
+globalThis[Symbol.for(fixtureSymbol)] = { db, adminApp, forbidden };
+// Next emits dynamic ESM imports for firebase-admin. A CommonJS _load hook alone
+// does not intercept these, so provide both module formats without touching
+// the source, node_modules, or compiled release files.
+const esm = {
+  'firebase-admin/app': 'export const getApps=()=>[f.adminApp], initializeApp=f.forbidden, cert=f.forbidden;',
+  'firebase-admin/firestore': 'export const getFirestore=()=>f.db, FieldPath={documentId:()=>"__name__"}, FieldValue=new Proxy({}, {get:()=>f.forbidden}), Timestamp={fromMillis:f.forbidden};',
+  'firebase-admin/storage': 'export const getStorage=f.forbidden;',
+};
+assert.equal(typeof Module.register, 'function', 'Node module registration required');
+const loader = `const modules=${JSON.stringify(esm)};
+export function resolve(specifier, context, nextResolve) {
+  if (Object.hasOwn(modules, specifier)) return { shortCircuit: true, url: 'data:text/javascript,' + encodeURIComponent('const f=globalThis[Symbol.for(${JSON.stringify(fixtureSymbol)})];' + modules[specifier]) };
+  return nextResolve(specifier, context);
+}`;
+Module.register('data:text/javascript,' + encodeURIComponent(loader));
 const originalLoad = Module._load;
 Module._load = function(request, parent, isMain) {
   if (request === 'firebase-admin/app') return { getApps: () => [adminApp], initializeApp: forbidden, cert: forbidden };

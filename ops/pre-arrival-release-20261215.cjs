@@ -288,7 +288,7 @@ async function finalize() {
   const live=read('live-result.json'),browser=read('browser-acceptance.json');assert(live.success&&live.elapsedMs>=1800000&&live.release===release);assert(browser.release===release&&browser.desktop&&browser.mobile&&browser.publicHttp&&browser.nginxErrors===0);
   assert(browser.preArrivalPrivatePages&&browser.preArrivalNoIndex&&browser.preArrivalBridgeVerified,'Private site-check browser acceptance missing');
   assert(browser.phoneNumber==='(800) 200-3583'&&browser.phoneHref==='tel:+18002003583'&&browser.noCustomerPhoneSplit===true&&browser.noForwardingNumber===true,'Browser phone acceptance missing');
-  
+
   const p=active(),cutover=read('cutover-result.json');assert.equal(p.pid,cutover.pid);assert.equal(p.pm2_env.restart_time,cutover.restarts);checkRuntimeLog(p);await smoke(3000,release);
   assert(!fs.existsSync(stage+'/browser-failed.json'),'Public browser check failed');
   pm2(['save']);

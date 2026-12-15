@@ -33,6 +33,7 @@
     "lightgallery": "^2.7.2",
     "next": "15.5.29",
     "patch-package": "8.0.1",
+    "pdf-lib": "^1.17.1",
     "react": "^18.2.0",
     "react-dom": "^18",
     "react-google-recaptcha": "^3.1.0",

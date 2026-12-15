@@ -1,0 +1,118 @@
+.search,
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 10px;
+}
+.search label {
+  font-size: 16px;
+  color: #172f41;
+  font-weight: 650;
+}
+.search input {
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #879eaa;
+  border-radius: 12px;
+  min-height: 50px;
+  background: #fff;
+  font-size: 17px;
+  color: #172f41;
+  width: 100%;
+  min-width: 0;
+}
+.search input::placeholder {
+  color: #526679;
+}
+.status {
+  font-size: 16px;
+  color: #435869;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 66px;
+  padding: 12px 14px;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 650;
+  color: #172f41;
+  border: 1px solid #cad9df;
+  border-radius: 12px;
+  text-align: left;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.result strong {
+  font-weight: 750;
+  color: #075d59;
+  background: #f0f6f5;
+  border-radius: 8px;
+  padding: 8px;
+}
+.result b {
+  font-size: 26px;
+  color: #075d59;
+}
+.result[data-exact="true"] {
+  background: #e1f6ef;
+  border: 2px solid #075d59;
+}
+.result[data-exact="true"] strong {
+  background: #075d59;
+  color: #fff;
+}
+.clear {
+  background: transparent;
+  color: #075d59;
+  border: 0;
+  text-align: left;
+  text-decoration: underline;
+  font-weight: 650;
+  font-size: 16px;
+  min-height: 44px;
+}
+.search :is(input, button):focus-visible {
+  outline: 3px solid #1e78b6;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .result:hover {
+    border-color: #075d59;
+    background: #edf9f6;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result {
+    transition:
+      background-color 0.18s,
+      transform 0.15s,
+      border-color 0.15s;
+  }
+  .result:active {
+    transform: scale(0.98);
+  }
+  .result[data-exact="true"] strong {
+    animation: match 0.22s ease-out;
+  }
+  @keyframes match {
+    from {
+      transform: scale(0.92);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+@media (max-width: 440px) {
+  .result {
+    font-size: 16px;
+    gap: 8px;
+    padding: 10px;
+  }
+}

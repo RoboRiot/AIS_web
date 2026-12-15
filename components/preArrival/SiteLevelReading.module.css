@@ -1,0 +1,228 @@
+.panel {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 16px;
+  color: #172f41;
+  min-width: 0;
+}
+.matched,
+.review {
+  display: grid;
+  gap: 5px;
+  padding: 14px 15px;
+  border: 1px solid #9bcec1;
+  border-radius: 14px;
+  background: #e4f5ef;
+  color: #0b5048;
+}
+.review {
+  color: #744508;
+  background: #fff5df;
+  border-color: #e1c38f;
+}
+.panel .matched p,
+.panel .review p {
+  color: inherit;
+  line-height: 1.45;
+}
+.instrument {
+  background: #152f40;
+  padding: 14px 12px 6px;
+  color: white;
+  border-radius: 16px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 2px #ffffff20;
+  min-width: 0;
+  container-type: inline-size;
+}
+.header,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 8px;
+  flex-wrap: wrap;
+  padding-inline: 2px;
+}
+.header span:first-child {
+  font-weight: 670;
+}
+.header span:last-child:not(:first-child) {
+  color: #b5d7e2;
+  font-size: 15px;
+}
+.instrument .dial {
+  display: block;
+  width: 100%;
+  max-width: 418px;
+  margin: 0 auto;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 8px;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.dial svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.dial[data-dragging="true"] {
+  cursor: grabbing;
+}
+.beam {
+  transform-origin: 168px 76px;
+}
+.beam,
+.bubble {
+  transition: transform 230ms cubic-bezier(0.2, 0.8, 0.32, 1.18);
+}
+.dial[data-dragging="true"] .beam,
+.dial[data-dragging="true"] .bubble {
+  transition: none;
+}
+.readout {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) minmax(84px, 22%) 50px;
+  gap: 6px;
+  max-width: 418px;
+  margin-inline: auto;
+}
+.readout :is(button, input, select) {
+  min-height: 52px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 4px;
+  background: white;
+  color: #102a3a;
+  font: inherit;
+  font-size: 18px;
+  text-align: center;
+}
+.instrument .readout :is(input[type="text"], select) {
+  padding: 0 3px;
+  text-align: center;
+}
+.instrument .readout input[type="text"] {
+  font-size: 24px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+.readout input::placeholder {
+  color: #587286;
+}
+.readout button {
+  font-size: 27px;
+  font-weight: 670;
+  color: white;
+  background: #315469;
+  border: 1px solid #7492a1;
+  transition:
+    background 0.16s,
+    transform 0.16s;
+}
+.readout button:active {
+  transform: scale(0.92);
+  background: #0b6a62;
+}
+.instrument :is(button, select, input):focus-visible {
+  outline: 3px solid #ffcc72;
+  outline-offset: 2px;
+}
+.tools {
+  max-width: 418px;
+  margin: 3px auto 0;
+  color: #d4eee8;
+  gap: 0 8px;
+}
+.tools span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.tools button {
+  font: inherit;
+  font-weight: 650;
+  padding: 8px 2px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: white;
+  border: 0;
+  background: transparent;
+}
+.panel .invalid {
+  color: #902412;
+}
+.panel label.verify {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 52px;
+  gap: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  padding: 13px;
+  border-radius: 12px;
+  font-weight: 630;
+  border: 1px solid #c8d8dc;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.verify:has(input:disabled) {
+  cursor: default;
+  color: #4e6575;
+}
+.verify:has(input:checked) {
+  background: #e4f5ef;
+  border-color: #84c4b1;
+}
+.verify:has(input:checked) input {
+  animation: check 0.22s ease-out;
+}
+@keyframes check {
+  50% {
+    transform: scale(1.16);
+  }
+}
+@container (max-width:307px) {
+  .readout {
+    grid-template-columns: 44px minmax(0, 1fr) 76px 44px;
+    gap: 5px;
+  }
+  .instrument .readout input[type="text"] {
+    font-size: 21px;
+  }
+  .readout select {
+    font-size: 16px;
+  }
+}
+@container (max-width:255px) {
+  .readout {
+    grid-template-columns: 40px minmax(0, 1fr) 65px 40px;
+    gap: 3px;
+  }
+  .instrument .readout input[type="text"] {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam,
+  .bubble,
+  .readout button,
+  .verify {
+    transition: none;
+  }
+  .verify:has(input:checked) input {
+    animation: none;
+  }
+}

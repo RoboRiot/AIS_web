@@ -27,9 +27,9 @@ const checks=[],errors=[];
       await page.goto(origin+'/pre-arrival#'+id);await page.getByLabel('Access code').fill('12345678');await page.getByRole('button',{name:/Open site check/}).click();
       await page.getByRole('heading',{name:'Trailer and site',exact:true}).waitFor();await capture('unlocked-site');
       await page.getByRole('button',{name:/Continue/}).click();await page.getByRole('heading',{name:'Ground and level',exact:true}).waitFor();
-      await page.getByRole('heading',{name:'All four corners recorded',exact:true}).waitFor();assert.equal(await page.getByRole('table').count(),1);await capture('four-corner-summary');
+      await page.getByRole('heading',{name:'All four corners recorded',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:/Edit Point [1-4] /}).count(),8);await capture('four-corner-summary');
       await page.getByRole('button',{name:/Edit Point 1 .* Left to right/}).click();
-      await page.locator('[data-corner="front-left"][data-axis="across"]').first().waitFor();await capture('corner-reading');
+      await page.locator('[data-corner="front-left"][data-axis="across"]').first().waitFor();assert.equal(await page.getByRole('table').count(),1);await capture('corner-reading');
       const invalid=await context.request.post(origin+'/api/pre-arrival',{headers:{'x-ais-check':'1'},data:{action:'pdf',id:'0'.repeat(32),token:'invalid'}});assert.equal(invalid.status(),404);
       const pdfResponse=await context.request.post(origin+'/api/pre-arrival',{headers:{'x-ais-check':'1'},data:{action:'pdf',id,token}});assert.equal(pdfResponse.status(),200);assert.match(pdfResponse.headers()['content-type'],/application\/pdf/);assert.match(pdfResponse.headers()['cache-control'],/no-store/);
       const bytes=await pdfResponse.body(),pdf=await PDFDocument.load(bytes);assert(pdf.getPageCount()>=6);assert.equal(pdf.getAuthor(),'Advanced Imaging Services');
@@ -45,4 +45,4 @@ const checks=[],errors=[];
     fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'pre-arrival-browser-report.json'),JSON.stringify(report,null,2));
     console.log(JSON.stringify({preArrivalBrowserChecks:checks.length,pdf:true,localOnly:true,errors:0}));
   }finally{await browser.close();}
-})().catch(error=>{console.error(error.message);process.exitCode=1;});
+})().catch(error=>{console.error(error.stack);process.exitCode=1;});

@@ -1,18 +1,18 @@
 {
-  "dependencyLockSha256": "942c074a7c95baca7436fb72b07f275f2da9b08c4b3e95293c3f3fdd89a0f5d5",
+  "dependencyLockSha256": "8fa2e6a028b0833f15b1c0ec23ccbd179c582d117bbf8bdef78178f6ac3a9e9a",
   "sourceFileSha256": {
     "app/api/service-requests/route.js": "16f4ca5798eef0259868bd4328e200d280983734c3135728590bc5898a36abc5",
     "tests/serviceRequestRecovery.test.mjs": "2da6ae8fcd6bef3c51414ac467106f054eb3359735864484a9cd3bada0768d7b"
   },
   "checks": {
     "tests": {
-      "repository": 222,
+      "repository": 236,
       "recovery": 9
     },
     "lint": "passed",
     "publicSitemapDocuments": 84,
     "phoneBrowser": {
-      "release": "45569d651422-linux-20261208",
+      "release": "902561bad931-linux-20261215",
       "localOnly": true,
       "externalRequestsBlocked": true,
       "productData": "read-only public catalog fixture",
@@ -229,30 +229,132 @@
           "phoneLinks": 6
         }
       ]
+    },
+    "preArrivalBrowser": {
+      "release": "902561bad931-linux-20261215",
+      "localOnly": true,
+      "externalRequestsBlocked": true,
+      "syntheticAuthentication": true,
+      "syntheticBackend": true,
+      "noProductionData": true,
+      "privateHeaders": true,
+      "pdf": true,
+      "checks": [
+        {
+          "width": 390,
+          "label": "private-empty",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 390,
+          "label": "unlocked-site",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 390,
+          "label": "four-corner-summary",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 390,
+          "label": "corner-reading",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 390,
+          "label": "approved-pdf",
+          "path": "/pre-arrival/report"
+        },
+        {
+          "width": 1440,
+          "label": "private-empty",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 1440,
+          "label": "unlocked-site",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 1440,
+          "label": "four-corner-summary",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 1440,
+          "label": "corner-reading",
+          "path": "/pre-arrival"
+        },
+        {
+          "width": 1440,
+          "label": "approved-pdf",
+          "path": "/pre-arrival/report"
+        }
+      ],
+      "errors": []
     }
   },
-  "release": "45569d651422-linux-20261208",
-  "sourceRevision": "45569d6514223aa2ac4dc94489dbfce34929e08c",
+  "runtimeAdditions": {
+    "baseSourceRevision": "45569d6514223aa2ac4dc94489dbfce34929e08c",
+    "baseDependencyLockSha256": "942c074a7c95baca7436fb72b07f275f2da9b08c4b3e95293c3f3fdd89a0f5d5",
+    "roots": [
+      "node_modules/@pdf-lib/standard-fonts",
+      "node_modules/@pdf-lib/upng",
+      "node_modules/pako",
+      "node_modules/pdf-lib"
+    ],
+    "entries": [
+      {
+        "path": "node_modules/@pdf-lib/standard-fonts",
+        "version": "1.0.0",
+        "integrity": "sha512-hU30BK9IUN/su0Mn9VdlVKsWBS6GyhVfqjwl1FjZN4TxP6cCw0jP2w7V3Hf5uX7M0AZJ16vey9yE0ny7Sa59ZA=="
+      },
+      {
+        "path": "node_modules/@pdf-lib/upng",
+        "version": "1.0.1",
+        "integrity": "sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ=="
+      },
+      {
+        "path": "node_modules/pako",
+        "version": "1.0.11",
+        "integrity": "sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw=="
+      },
+      {
+        "path": "node_modules/pdf-lib",
+        "version": "1.17.1",
+        "integrity": "sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw=="
+      },
+      {
+        "path": "node_modules/pdf-lib/node_modules/tslib",
+        "version": "1.14.1",
+        "integrity": "sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg=="
+      }
+    ],
+    "files": 1642,
+    "bytes": 21809464
+  },
+  "release": "902561bad931-linux-20261215",
+  "sourceRevision": "902561bad931205a2c6512b42237a6588f89e495",
   "nodeVersion": "v22.23.4",
   "platform": "linux",
   "arch": "x64",
   "archive": "release.tar.gz",
-  "sizeBytes": 5112031,
-  "sha256": "b349a1f7e81ac72f8a1b7d87c969b273d4fb27f75be11ee805bc569bd58ccbf8",
+  "sizeBytes": 10314540,
+  "sha256": "e04b76b48db37073ac2cd46428d74277d020168331c88e473abcbcf2e683fe37",
   "publicConfigSha256": {
     "NEXT_PUBLIC_RECAPTCHA_SITE_KEY": "7c5325217329a2e8847d34e36a6d2af5e5122a32826fcaabd93b7eb56c28f88a"
   },
-  "workflowRunId": "48154936709",
+  "workflowRunId": "49669974370",
   "transport": {
     "algorithm": "AES-256-GCM",
     "wrap": "RSA-OAEP-SHA256",
     "file": "release.tar.gz.enc",
-    "sha256": "48f8da648962b235f0cf5b040d7fff55cdc72ea44915c6be136930a6961dc0b8",
-    "sizeBytes": 5112031,
-    "ivBase64": "bwvm3+XNeikCqTkS",
-    "tagBase64": "xTAUlJqxQpiEdhUCzE/yKQ==",
-    "serverWrappedKeyBase64": "kTZOXkecUjAsOz4BPmVwL5i2zwJTjtrmLuYVghc+eTJ198CyT1a1gr4ityMRXCEoe+i2KNzsHX13XGUsjjMGRklXzdjrdnxCtBDeNoMmPI/Fa4jInGEghCchxktLOXEkHWc2VMJTlTfF9hI5u+ONqdmUAZ/LpyotLVAMJ0JeyXS0DM3RqvSaT/6F/71ki36GvZGGEftFCkp86WTKRIiCb+AxCtUaNFzxzMIzTdqpPQ47T/3MC3jwn4c9oZkNgTXZmpXE0I3UQdoENydkH557ARJBvVivgAPNT9BTEOnnnF7xc+iwJn24xozUMgMJc808UAZBl/l7dOsNCRdS5H0NqUGXgC8+gUcOhd5Oa6G/6L88Keycs+O4NDtVchjRqt3yznFhLHQ1lEZnFidVbItLYL+uUTwAk+L0Fh8ZAtDJ/6hFmP0u8xnead6z1RksJx0KvdNfiJXFonAv7WI2/cGTeJRkzjQ8t2DWulQToEclRIr/DxL47bDoTKQPNrfp+hOt",
+    "sha256": "e440f8ed4ab6232c32a8113336ba34d11833beeb925d2a4674502eb4b9f02e63",
+    "sizeBytes": 10314540,
+    "ivBase64": "BnEc6/PnN8RGY1x1",
+    "tagBase64": "As5O2ATaU+2rshicDcjp7Q==",
+    "serverWrappedKeyBase64": "jYogZ1FJtNW+kBC4hF4bxwf1A9iyBuKroIZENw+1LqxZfTZs2m7cA5THHu0cjD045ujn0y9GgzFcb14S5fu/qieq8T/N83fSvYcESAfBoCm0h6y89mS/z3cO9s9s6ZS4CgUoGGgfo9bv2WZoUE51BtyOUG+ILIklxwoNGrzyyu/tVbsYTfxrhYuJT17v2M5HIWR1E+pR/+7ieHCp7XGIzcgUj17utgVe5671OS0rSxWR6hOcCr/rdVNox/4FE3Yb2eoxP2d4+PT6rhjOmW0qtIcX2rSDvdu0YwicfRhow1TG3cnmm+gMmwc/RnNTTZfYoDdjtPbrqhNFvYCkdJPXATApFtVQpITBPP64gqNiivzovqWMZVMqIkO9mOJFhX2KSzoNzKD/imv9Sm2Ca1LK2W9n6J7Qxl2pzNnV6rGuNjKOXWUS3jq1HoVqSaZU+k+66R04/v7w0SYXUR7LgnB45E2qejPreIz3TC3sLrm32Hb4nkY5AxQpCfhnU19il+qw",
     "serverPublicKeySha256": "49fdcd0d2cb9dce16ecc323f4ba1ae2e860e9d648ee23eb3ec1f4a09aac40869",
-    "localWrappedKeyBase64": "m+FogStpRErotY4T9yhckYxK3u24SufhOJ7fmTOkmW/YZXhE/3JO+JAulqfW21eOEiBmfW6l+vLLNZf/UfPo7XJwwsWQDGfyiYszMbeKpvhyvL5Z23QRSyBVSL48T7nkfiM6V1pq7IDz5bGqhw9PVw0yc4sYG82Aq6UwMX1pCCWpnxABEvn6pb8J1cxSFWqvxIEyCpQ5sWgB7AsMiVFumKnIocFeYhH46YXLTY04UbRtL2AZRfWVU6MZtiymPDuHwsJn+6nuLuyXDt+Ub0+wCIiFNXB1mSx7vKZsLUHD6CZ/7mfLkMcgMv+2e5VPBbfTq2yJknlSkTBiOApvhnvhUh1mSD6ho+3iULqMRgN09IbHsL+vj9SgmO0SxJ1d9ZNgzfvXZdqkpb1SbWuj8bO3gFU0xXrpjyEhCYQNVZOBIV8koF1/sq684HP9ryEKnCjOJ7XZVZ8G310yfDDh9M4SQxyqsI38yxGM80x52WWvOQB3wQriygneEpZSf5ChXovN"
+    "localWrappedKeyBase64": "y0T8kXaAk1T2hCH/8TLlNQKSZdcH7OxIqhkaq6SatAorFhnaAigcb3+Q41St5vjxEMTwH3HSmr/Hv+10PmAM2VaohgVa1N+OMK8riQXwDUzlVO8iaADdbnrZF1siJ7hGHwd2GjEMRgAciPtCYZBSiqYTCIM+jRXJxfy1Vyk0PIx+qviJQ525QqJvZ4X5IDMh2+MijCmBDOFxcfw5QClHu+Yjtw66WelH7e1NytTOCX8bUZXtRSsQIt6IhdLtg9dbU9TTL3aXEeNAjxLTRMZiC1ma4gGBqDSxbIwW1J/5spMYw9IFlsWPRsNIzuGcoxmLNoyLtspE1lohVX4h/CxcU5h9/bD18reQ58J1tBRIbGIYWswf6+tKqlHOuJw7TcnDF27d0Wzkk/CQze1CwjLBluJoqnNT1PyIQfUmfNPGKhhb+/idrEDoso0MBtbdT/TdeHt9LxrWE5Ro9ZO98mJ/+ByoXOyEFLFCohSgrT94GkG59YSVQJ/wBiTu1Jcg+ADX"
   }
 }

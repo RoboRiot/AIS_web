@@ -1,7 +1,7 @@
-name: Build and verify AIS pre-arrival site check
+name: Build and verify AIS rental callback release
 on:
   push:
-    branches: [codex/pre-arrival-linux-20261215]
+    branches: [codex/rental-linux-20261218]
 permissions:
   contents: read
 jobs:
@@ -9,17 +9,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_REVISION: 902561bad931205a2c6512b42237a6588f89e495
-      RELEASE: 902561bad931-linux-20261215
+      SOURCE_REVISION: 84d47c3c4ad6e17a1350aebd10863e3f89748c78
+      RELEASE: 84d47c3c4ad6-linux-20261218
       LOCK_SHA256: 8fa2e6a028b0833f15b1c0ec23ccbd179c582d117bbf8bdef78178f6ac3a9e9a
       ROUTE_SHA256: 16f4ca5798eef0259868bd4328e200d280983734c3135728590bc5898a36abc5
-      RECOVERY_TEST_SHA256: 2da6ae8fcd6bef3c51414ac467106f054eb3359735864484a9cd3bada0768d7b
+      RECOVERY_TEST_SHA256: c8beb051f46a8017ce228fb280940a035db769589eb63280a16afcf30381dcff
       PUBLIC_KEY_DIGEST: 7c5325217329a2e8847d34e36a6d2af5e5122a32826fcaabd93b7eb56c28f88a
     steps:
       - name: Check out only the pinned source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 902561bad931205a2c6512b42237a6588f89e495
+          ref: 84d47c3c4ad6e17a1350aebd10863e3f89748c78
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -62,8 +62,6 @@ jobs:
           git show "$GITHUB_SHA:.github/release-tools/transport.cjs" > "$RUNNER_TEMP/transport.cjs"
           git show "$GITHUB_SHA:.github/release-tools/verify-phone.cjs" > "$RUNNER_TEMP/verify-phone.cjs"
           git show "$GITHUB_SHA:.github/release-tools/phone-runtime-fixture.cjs" > "$RUNNER_TEMP/phone-runtime-fixture.cjs"
-          git fetch --no-tags --depth=1 https://github.com/RoboRiot/AIS_web.git 45569d6514223aa2ac4dc94489dbfce34929e08c
-          git show "$GITHUB_SHA:.github/release-tools/package-runtime-additions.cjs" > "$RUNNER_TEMP/package-runtime-additions.cjs"
           git show "$GITHUB_SHA:.github/release-tools/pre-arrival-runtime-fixture.cjs" > "$RUNNER_TEMP/pre-arrival-runtime-fixture.cjs"
           git show "$GITHUB_SHA:.github/release-tools/pre-arrival-fixture.json" > "$RUNNER_TEMP/pre-arrival-fixture.json"
           git show "$GITHUB_SHA:.github/release-tools/verify-pre-arrival.cjs" > "$RUNNER_TEMP/verify-pre-arrival.cjs"
@@ -99,6 +97,7 @@ jobs:
           }
           console.log('Production-host redirect integration passed');
           JS
+          "${isolated[@]}" "NODE_PATH=$RUNNER_TEMP/browser-test/node_modules" "PLAYWRIGHT_MODULE=playwright-core" "AIS_VERIFY_URL=http://127.0.0.1:3098" node scripts/verify-performance-fixes.mjs --rental-only
           # Retain the established framework memory patch and public browser gates.
           # Private feature requests above use only synthetic data and no persistence.
           kill "$runtime_pid"
@@ -109,19 +108,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/ais-artifact"
-          env -i "PATH=$PATH" "HOME=$RUNNER_TEMP/ais-home" "LANG=C.UTF-8" "RELEASE=$RELEASE" "RUNNER_TEMP=$RUNNER_TEMP" node "$RUNNER_TEMP/package-runtime-additions.cjs"
           root=".next-releases/$RELEASE"
-          additions=".ais-runtime-additions/$RELEASE"
           artifact="$RUNNER_TEMP/ais-artifact/release.tar.gz"
-          tar --sort=name --owner=0 --group=0 --numeric-owner --exclude="$root/cache" --exclude="$root/trace" -czf "$artifact" "$root" "$additions"
+          tar --sort=name --owner=0 --group=0 --numeric-owner --exclude="$root/cache" --exclude="$root/trace" -czf "$artifact" "$root"
           python3 - <<'PY'
           import hashlib, json, os, pathlib, re, tarfile
           d = pathlib.Path(os.environ["RUNNER_TEMP"], "ais-artifact")
           a = d / "release.tar.gz"
           root = ".next-releases/" + os.environ["RELEASE"]
-          extra = ".ais-runtime-additions/" + os.environ["RELEASE"]
-          additions = json.loads(pathlib.Path(os.environ["RUNNER_TEMP"], "runtime-additions.json").read_text())
-          required = {root + "/" + n for n in ("BUILD_ID", "required-server-files.json", "routes-manifest.json", "prerender-manifest.json", "server/app/services/mri-service.html", "server/app/services/ct-service.html", "server/app/api/service-requests/route.js", "server/pages/pre-arrival.js", "server/pages/pre-arrival/report.js", "server/pages/api/pre-arrival.js")}
+          required = {root + "/" + n for n in ("BUILD_ID", "required-server-files.json", "routes-manifest.json", "prerender-manifest.json", "server/app/services/mri-service.html", "server/app/services/ct-service.html", "server/app/api/service-requests/route.js", "server/app/api/lead/route.js", "server/app/trailers/mobile-ct-trailer-rental.html", "server/app/trailers/mobile-mri-trailer-rental.html", "server/pages/pre-arrival.js", "server/pages/pre-arrival/report.js", "server/pages/api/pre-arrival.js")}
           sec = re.compile(rb"(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----(?:\\n|[\r\n])+[A-Za-z0-9+/=]{32,}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[a-zA-Z0-9_]{60,}|\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{30,})")
           with tarfile.open(a, "r:gz") as t:
               seen = set()
@@ -129,9 +124,7 @@ jobs:
               for e in t:
                   p = pathlib.PurePosixPath(e.name)
                   build_member = e.name == root or e.name.startswith(root + "/")
-                  allowed_extra_dirs = {extra, extra + "/node_modules", extra + "/node_modules/@pdf-lib"}
-                  extra_member = e.name in allowed_extra_dirs or any(e.name == extra + "/" + item or e.name.startswith(extra + "/" + item + "/") for item in additions["roots"])
-                  assert build_member or extra_member
+                  assert build_member
                   assert not p.is_absolute() and ".." not in p.parts and not (set(p.parts) & {".git", "cache"})
                   if build_member: assert "node_modules" not in p.parts
                   assert e.name not in seen and (e.isfile() or e.isdir()) and not p.name.startswith(".env")
@@ -155,7 +148,7 @@ jobs:
           private = json.loads(pathlib.Path(os.environ["RUNNER_TEMP"], "pre-arrival-browser-report.json").read_text())
           assert private["release"] == os.environ["RELEASE"] and private["localOnly"] and private["externalRequestsBlocked"] and private["pdf"] and private["privateHeaders"]
           assert {row["width"] for row in private["checks"]} == {390, 1440} and not private["errors"]
-          manifest = {"dependencyLockSha256":os.environ["LOCK_SHA256"], "sourceFileSha256":{"app/api/service-requests/route.js":os.environ["ROUTE_SHA256"], "tests/serviceRequestRecovery.test.mjs":os.environ["RECOVERY_TEST_SHA256"]}, "checks":{"tests":test_counts,"lint":"passed","publicSitemapDocuments":84,"phoneBrowser":browser,"preArrivalBrowser":private}, "runtimeAdditions":additions, "release":os.environ["RELEASE"], "sourceRevision":os.environ["SOURCE_REVISION"], "nodeVersion":"v22.23.4", "platform":"linux", "arch":"x64", "archive":"release.tar.gz", "sizeBytes":a.stat().st_size, "sha256":hashlib.sha256(a.read_bytes()).hexdigest(), "publicConfigSha256":{"NEXT_PUBLIC_RECAPTCHA_SITE_KEY":os.environ["PUBLIC_KEY_DIGEST"]}, "workflowRunId":os.environ["GITHUB_RUN_ID"]}
+          manifest = {"dependencyLockSha256":os.environ["LOCK_SHA256"], "sourceFileSha256":{"app/api/service-requests/route.js":os.environ["ROUTE_SHA256"], "tests/serviceRequestRecovery.test.mjs":os.environ["RECOVERY_TEST_SHA256"]}, "checks":{"tests":test_counts,"lint":"passed","publicSitemapDocuments":84,"phoneBrowser":browser,"preArrivalBrowser":private}, "release":os.environ["RELEASE"], "sourceRevision":os.environ["SOURCE_REVISION"], "nodeVersion":"v22.23.4", "platform":"linux", "arch":"x64", "archive":"release.tar.gz", "sizeBytes":a.stat().st_size, "sha256":hashlib.sha256(a.read_bytes()).hexdigest(), "publicConfigSha256":{"NEXT_PUBLIC_RECAPTCHA_SITE_KEY":os.environ["PUBLIC_KEY_DIGEST"]}, "workflowRunId":os.environ["GITHUB_RUN_ID"]}
           (d / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest))
           PY
@@ -163,7 +156,7 @@ jobs:
       - name: Retain the reviewed release artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ais-pre-arrival-linux-902561b
+          name: ais-rental-linux-84d47c3
           path: |
             ${{ runner.temp }}/ais-artifact/release.tar.gz.enc
             ${{ runner.temp }}/ais-artifact/manifest.json
@@ -173,7 +166,7 @@ jobs:
       - name: Retain desktop and mobile previews
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ais-pre-arrival-preview-902561b
+          name: ais-rental-preview-84d47c3
           path: |
             ${{ runner.temp }}/phone-preview/
             ${{ runner.temp }}/pre-arrival-preview/

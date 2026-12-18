@@ -11,7 +11,7 @@ import * as nextServer from "next/server.js";
 // Exercise the real route with isolated in-memory persistence and transport.
 // The normal test command re-enters only this suite with Node's VM flag.
 if (!vm.SourceTextModule) {
-  test("detailed service acceptance and measurement recovery integration", () => {
+  test("service requests and rental callbacks: acceptance and measurement integration", () => {
     execFileSync(process.execPath, ["--experimental-vm-modules", "--test", fileURLToPath(import.meta.url)],
       { encoding: "utf8", timeout: 30000, stdio: ["ignore", "pipe", "pipe"] });
   });
@@ -97,13 +97,13 @@ if (!vm.SourceTextModule) {
     };
     const bucket = { file: (key) => ({ save: async (buffer) => files.set(key, Buffer.from(buffer)),
       delete: async () => { deleted.push(key); files.delete(key); } }) };
-    const env = { NODE_ENV: "production", RECAPTCHA_SECRET_KEY: "fixture-only", ANALYTICS_HASH_SALT: "fixture-only",
+    const env = { NODE_ENV: "production", EMAIL_RECIPIENTS: "qa@example.invalid", RECAPTCHA_SECRET_KEY: "fixture-only", ANALYTICS_HASH_SALT: "fixture-only",
       FIREBASE_SERVICE_ACCOUNT_JSON: "{}", OPENAI_CONVERSIONS_API_KEY: "fixture-only" };
     const context = vm.createContext({ Buffer, URL, URLSearchParams, Request, Response, Headers, AbortSignal,
       setTimeout, clearTimeout, process: { env }, console: { error() {}, warn() {} },
       fetch: async (url, request) => {
         if (String(url) === "https://www.google.com/recaptcha/api/siteverify") {
-          return Response.json({ success: true, score: 0.9, action: "service_request", hostname: "advancedimagingparts.com" });
+          return Response.json({ success: true, score: 0.9, action: options.action || "service_request", hostname: "advancedimagingparts.com" });
         }
         assert.equal(new URL(url).origin, "https://bzr.openai.com");
         assert.equal(new URL(url).pathname, "/v1/events");
@@ -136,7 +136,7 @@ if (!vm.SourceTextModule) {
       if (!cache.has(file)) cache.set(file, new vm.SourceTextModule(fs.readFileSync(file, "utf8"), { context, identifier: file }));
       return cache.get(file);
     }
-    const route = await load("./app/api/service-requests/route.js");
+    const route = await load(options.leadRoute ? "./app/api/lead/route.js" : "./app/api/service-requests/route.js");
     await route.link((specifier, parent) => load(specifier, parent.identifier)); await route.evaluate();
     const records = (name) => [...docs.entries()].filter(([key]) => key.startsWith(name + "/"));
     const submit = async (changes = {}, attachment = false) => {
@@ -157,8 +157,58 @@ if (!vm.SourceTextModule) {
       }));
       return { status: response.status, body: await response.json() };
     };
-    return { options, docs, files, sent, deleted, submit, records };
+    return { options, docs, files, sent, deleted, submit, records, post: route.namespace.POST };
   }
+
+  const callback = (fixture, changes = {}) => fixture.post(new Request(origin + "/api/lead", {
+    method: "POST", headers: { origin, host: "advancedimagingparts.com", "content-type": "application/json",
+      "user-agent": "Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36", "x-forwarded-for": "203.0.113.42" },
+    body: JSON.stringify({ name: "Li", callbackPhone: "2025550148", startedAt: Date.now() - 5000,
+      token: "fixture-only", requestMode: "callback", action: "trailer_request", formType: "trailer_request",
+      sourcePage: "/trailers/mobile-ct-trailer-rental", context: "untrusted", selectedFormType: "part_request",
+      analytics: { leadId: "test-rental-callback-0001", acquisition_source: "paid_search",
+        utm_source: "google", utm_medium: "cpc", utm_campaign: "test-rental" }, ...changes }),
+  }));
+
+  test("rental callback: one mail job and one accepted lead per request, with no invented email or modality", async () => {
+    for (const [sourcePage, modality] of [
+      ["/trailers/mobile-ct-trailer-rental", "ct"], ["/trailers/ge-mri-trailer-rental", "mri"],
+      ["/trailers/mobile-pet-ct-trailer-rental", "pet_ct"], ["/contact", "unknown"],
+    ]) {
+      const f = await fixture({ leadRoute: true, action: "trailer_request" });
+      const response = await callback(f, { sourcePage });
+      assert.equal(response.status, 200, sourcePage);
+      const body = await response.json();
+      assert.equal(body.modality, modality);
+      assert.equal(body.formType, "trailer_request");
+      assert.equal((await (await callback(f, { sourcePage })).json()).duplicate, true);
+      assert.equal(f.records("mail").length, 1);
+      const { message, metadata } = f.records("mail")[0][1];
+      assert.equal(message.subject, "[AIS WEBSITE] Mobile Trailer Rental Request");
+      assert.ok(message.text.includes("Callback phone: 2025550148"));
+      assert.ok(message.html.includes("2025550148"));
+      assert.equal(message.replyTo, undefined);
+      assert.equal(metadata.selectedFormType, "trailer_request");
+      assert.notEqual(metadata.context, "untrusted");
+      assert.equal(metadata.acquisitionSource, "paid_search");
+      assert.equal(f.records("WebsiteAnalyticsEvents").length, 1);
+      assert.equal(f.records("WebsiteLeadFunnels").length, 1);
+      assert.equal(f.records("WebsiteAnalyticsEvents")[0][1].businessCategory, "trailer");
+      assert.equal(f.sent.length, 0);
+    }
+  });
+
+  test("rental callbacks reject invalid numbers, emails, cross-form pages and mismatched verification", async () => {
+    for (const changes of [{ callbackPhone: "555" }, { email: "not-an-email" }, { sourcePage: "/services/ct-service" },
+      { sourcePage: "/trailers/fake" }, { formType: "part_request" }, { requestMode: undefined }]) {
+      const f = await fixture({ leadRoute: true, action: "trailer_request" });
+      assert.equal((await callback(f, changes)).status, 400);
+      assert.equal(f.records("mail").length, 0);
+    }
+    const f = await fixture({ leadRoute: true, action: "service_request" });
+    assert.equal((await callback(f)).status, 403);
+    assert.equal(f.records("mail").length, 0);
+  });
 
   test("accepted request survives measurement failure; retry restores original event, date, source and conversion once", async () => {
     const f = await fixture({ failAnalytics: true });

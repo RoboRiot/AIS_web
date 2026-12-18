@@ -20,7 +20,8 @@ try {
   const db = getFirestore(app);
   const snapshot = await db.collection("WebsiteAnalyticsEvents").where("date", ">=", start)
     .where("date", "<=", end).orderBy("date").limit(10001)
-    .select("eventType", "visitorHash", "formType", "businessCategory", "acquisitionSource", "referrerHost", "utm",
+    .select("eventType", "visitorHash", "sessionHash", "path", "formType", "businessCategory", "acquisitionSource", "referrerHost", "utm",
+      "properties.element", "properties.call_line",
       "properties.lead_id", "properties.confirmed_by", "properties.acquisition_source", "properties.referrer_host",
       "properties.utm_source", "properties.utm_medium", "properties.utm_campaign", "properties.utm_content").get();
   const events = snapshot.docs.slice(0, 10000).map((doc) => ({ id: doc.id, ...doc.data() }));
@@ -35,6 +36,7 @@ try {
   console.log(JSON.stringify({ period: { start, end, timezone: "UTC" }, truncated: snapshot.size > 10000,
     notes: ["Tracked visitors are distinct per source/placement, not additive across channels.",
       "Phone/email clicks are not confirmed calls or leads. Off-site inquiries need separate source logging.",
+      "Trailer session counts are distinct per channel and placement, not necessarily sequential. Form starts include Contact; page, CTA and toll-free taps use /trailers routes only. Toll-free identification begins at rollout.",
       "Qualified counts require explicit review; unreviewed inquiries are not assumed qualified.",
       "New placement fields populate after deployment. Missing historical tags cannot be reconstructed reliably."],
     rows: buildChannelReport(events, qualifications),

@@ -59,7 +59,7 @@ test("consent respects privacy signals, unknown preferences and expiration", () 
 test("phone-click diagnostics never imply a confirmed lead or expose phone numbers", () => {
   const element = (href, marker = null) => ({ getAttribute: (key) => key === "href" ? href : marker });
   assert.deepEqual(getPhoneClickMeasurement({ element: element(BUSINESS_PHONE_HREF) }), {
-    marketing_consent: "unknown", google_tag_state: "not_loaded", call_number_type: "business_number",
+    marketing_consent: "unknown", google_tag_state: "not_loaded", call_number_type: "business_number", call_line: "ais_toll_free",
   });
   const unmarked = getPhoneClickMeasurement({ element: element("tel:+18005550123"), consent: "invalid", tagState: "failed" });
   assert.deepEqual(unmarked, { marketing_consent: "unknown", google_tag_state: "failed", call_number_type: "other" });

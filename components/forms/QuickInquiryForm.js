@@ -5,7 +5,7 @@ import RecaptchaStatus from "@/components/forms/RecaptchaStatus";
 import useLocalFormPreview from "@/components/forms/useLocalFormPreview";
 import { evaluateBotSignals } from "@/components/utils/antiBot";
 import { announceFormOpen, createLeadId, trackWebsiteEvent } from "@/components/utils/analytics";
-import { FORM_LIMITS, sanitizeLeadForm, sanitizeServiceCallback } from "@/components/utils/formSecurity";
+import { FORM_LIMITS, sanitizeLeadForm, sanitizeCallback } from "@/components/utils/formSecurity";
 import { ensureRecaptchaScript, executeRecaptcha } from "@/components/utils/recaptcha";
 import { submitLead } from "@/components/utils/submitLead";
 import styles from "@/app/services/landingPage.module.scss";
@@ -42,7 +42,8 @@ export default function QuickInquiryForm({
   const [confirmationId, setConfirmationId] = useState("");
   const [feedback, setFeedback] = useState("");
   const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  const nextSteps = formType === "trailer_request"
+  const rental = formType === "trailer_request";
+  const nextSteps = rental
     ? [
         "We review location, dates, configuration, and current fleet timing.",
         "An imaging specialist follows up to confirm practical options and next steps.",
@@ -85,7 +86,7 @@ export default function QuickInquiryForm({
     }
 
     const { sanitized, errors } = callback
-      ? sanitizeServiceCallback({ name, callbackPhone: phone, email, message: details })
+      ? sanitizeCallback({ name, callbackPhone: phone, email, message: details })
       : sanitizeLeadForm({ name, email, message: [`Phone: ${phone}`, "", details].join("\n") });
     if (errors.length) {
       setFeedback(errors[0]);
@@ -143,13 +144,13 @@ export default function QuickInquiryForm({
   );
   const detailsField = (
     <label className={styles.quickInquiryDetails}>
-      {callback ? "Scanner or issue (optional)" : detailsLabel}
+      {callback ? rental ? "Rental details (optional)" : "Scanner or issue (optional)" : detailsLabel}
       <textarea
         value={details}
         onChange={(event) => setDetails(event.target.value)}
         maxLength={1600}
         rows={compact || callback ? 3 : 4}
-        placeholder={callback ? "For example, the scanner model or error code" : detailsPlaceholder}
+        placeholder={callback && !rental ? "For example, the scanner model or error code" : detailsPlaceholder}
         required={!callback}
       />
     </label>
@@ -163,7 +164,9 @@ export default function QuickInquiryForm({
             {!callback && <span>{compact ? "Facility rental inquiries" : "Direct response from our imaging team"}</span>}
             <h2>{title}</h2>
             {intro && <p>{intro}</p>}
-            {!callback && <a href={BUSINESS_PHONE_HREF}>Call {BUSINESS_PHONE}</a>}
+            {(!callback || rental) && (
+              <a href={BUSINESS_PHONE_HREF} data-analytics="quick-inquiry-call">Call {BUSINESS_PHONE}</a>
+            )}
             {!compact && !callback && <ul className="list-none">
               {nextSteps.map((step) => <li key={step}>{step}</li>)}
             </ul>}
@@ -171,7 +174,9 @@ export default function QuickInquiryForm({
           {submitted ? (
             <div className={styles.quickInquirySuccess} role="status">
               <strong>{callback ? "Callback requested" : "Request received"}</strong>
-              <p>{callback ? "Our service team will call the number you provided." : "Our team will review the details and follow up as quickly as possible."}</p>
+              <p>{callback
+                ? rental ? "Our rental team will call you about pricing and availability." : "Our service team will call the number you provided."
+                : "Our team will review the details and follow up as quickly as possible."}</p>
               {confirmationId ? <small>Reference {confirmationId}</small> : null}
               <a
                 href={BUSINESS_PHONE_HREF}

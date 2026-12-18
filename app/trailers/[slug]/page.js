@@ -6,6 +6,7 @@ import QuickInquiryForm from "@/components/forms/QuickInquiryForm";
 import { BASE_URL } from "@/app/data/seoProducts";
 import {
   getTrailerLandingPage,
+  startingLeasePrice,
   trailerLandingPages,
   serviceLandingPages,
 } from "@/app/data/serviceLandingPages";
@@ -95,11 +96,12 @@ export default async function TrailerLandingPage({ params }) {
     "Align equipment availability, delivery sequencing, site access, and replacement-parts support before deployment.",
   ];
   const fleetPricing = page.fleetPricing || [];
+  const startingPrice = startingLeasePrice(fleetPricing);
   const modalityLabel = page.modality === "pet-ct" ? "PET/CT" : page.modality.toUpperCase();
   const trailerFaqs = [
     {
       question: `What information is needed to check mobile ${modalityLabel} trailer availability?`,
-      answer: "Share the facility location, target dates, expected rental term, preferred OEM or system, and anticipated clinical volume. AIS uses those details to review the most practical fleet options.",
+      answer: "Start with your name and callback number. During the call, we can review your facility location, target dates, rental term and preferred system.",
     },
     {
       question: `Can AIS support mobile ${modalityLabel} trailer rentals nationwide?`,
@@ -107,15 +109,15 @@ export default async function TrailerLandingPage({ params }) {
     },
     {
       question: `What happens after a mobile ${modalityLabel} trailer request is submitted?`,
-      answer: "An imaging specialist reviews the requested dates, location, system requirements, and site needs, then contacts the facility to confirm availability and next steps.",
+      answer: "A rental specialist calls you to review your dates, location and system needs, then checks availability and pricing.",
     },
     {
       question: `What site information should our facility prepare for a mobile ${modalityLabel} rental?`,
       answer: `${page.planningPoints?.[0] || "Confirm site access, utilities, connectivity, and patient flow before deployment."} Ask for the selected unit's site-planning documents before committing to site work; electrical requirements, dimensions, clearances, and connections depend on the actual trailer and configuration.`,
     },
     {
-      question: "Does the listed monthly lease price include every project cost?",
-      answer: "No. Listed amounts are illustrative monthly starting points for a one-year lease, not an all-inclusive project quote. Ask AIS to confirm the rental term, equipment configuration, transport, site work, and technical-service scope for your facility. Shorter rental terms require a separate availability and pricing review.",
+      question: "What affects the cost of a mobile trailer rental?",
+      answer: "Pricing depends on the term, equipment configuration, transport, site work and technical support. Published monthly rates are illustrative starting points for a one-year lease, not an all-inclusive quote. Shorter terms require a separate quote.",
     },
     {
       question: `How do we confirm a mobile ${modalityLabel} scanner and delivery date?`,
@@ -220,17 +222,27 @@ export default async function TrailerLandingPage({ params }) {
               <span className={styles.kicker}>For hospitals and imaging centers</span>
               <h1 className={styles.title}>{page.h1}</h1>
               <p className={styles.lead}>
-                Advanced Imaging Services (AIS) helps hospitals and imaging centers plan mobile {modalityLabel}
-                {" "}trailer rentals for scanner downtime, renovations, and added capacity, with nationwide technical support.
+                Rent a mobile {modalityLabel} trailer for scanner downtime, renovations or extra capacity.
+                Nationwide delivery planning and technical support for facilities.
+              </p>
+              <p className={styles.leasePrice}>
+                {startingPrice ? (
+                  <>
+                    <strong>From {startingPrice}/month</strong> on a one-year lease.
+                    {" "}<a href="#pricing" data-analytics="trailer-model-pricing">See model rates</a>
+                  </>
+                ) : (
+                  <strong>Custom pricing by system and rental term</strong>
+                )}
               </p>
               <div className={styles.ctaRow}>
                 <a
                   href="#request"
                   className="simple-btn"
                   data-analytics="trailer-hero-availability"
-                  data-analytics-label={`Check ${page.shortTitle} availability`}
+                  data-analytics-label={`Get ${page.shortTitle} pricing`}
                 >
-                  Check Trailer Availability
+                  Get Rental Pricing
                 </a>
                 <a
                   href={BUSINESS_PHONE_HREF}
@@ -247,8 +259,7 @@ export default async function TrailerLandingPage({ params }) {
               </ul>
               <p className={styles.rentalTerms}>
                 Equipment rentals for facilities, not patient scan appointments.
-                {" "}Confirm the selected system and availability for your location and dates.
-                {fleetPricing.length > 0 && <> <a href="#pricing">View one-year lease pricing</a>.</>}
+                {" "}Short-term rates, transport and site costs vary by project.
               </p>
             </article>
             <TrailerImageCarousel title={page.h1} galleryKey={page.slug} slides={trailerImages} />
@@ -257,13 +268,13 @@ export default async function TrailerLandingPage({ params }) {
       </section>
       <QuickInquiryForm
         compact
+        callback
         formType="trailer_request"
         source={page.slug}
-        title={`Check ${page.shortTitle} Availability`}
-        intro="Tell us your facility, location, and dates. An imaging specialist will confirm fleet availability, configuration, and pricing."
-        detailsLabel="Project details"
-        detailsPlaceholder="Facility and state, target dates, expected term, preferred system, and clinical volume"
-        submitLabel="Check Availability"
+        title={`Get ${modalityLabel} trailer pricing`}
+        intro="A rental specialist will call you to discuss rates and availability for your location and dates."
+        detailsPlaceholder="Facility, location, target dates or preferred system"
+        submitLabel="Request a Callback"
       />
       <div className={`${styles.trailerMobileGallery} container`}>
         <TrailerImageCarousel title={page.h1} slides={trailerImages} priority={false} />
@@ -342,8 +353,8 @@ export default async function TrailerLandingPage({ params }) {
               <span className={styles.kicker}>Fleet pricing</span>
               <h2 className={styles.sectionHeading}>Our Mobile <span>Fleet</span></h2>
               <p className={styles.sectionCopy}>
-                Illustrative monthly starting points for a one-year lease. Configuration,
-                transport, site work, availability, and service scope affect final pricing.
+                {startingPrice && "Illustrative monthly starting points for a one-year lease. "}
+                Rental term, configuration, transport, site work and service coverage affect final pricing.
               </p>
               <ul className={`${styles.pricingList} list-none`}>
                 {fleetPricing.map((item) => (
@@ -353,6 +364,7 @@ export default async function TrailerLandingPage({ params }) {
                   </li>
                 ))}
               </ul>
+              <a href="#request" className="simple-btn" data-analytics="trailer-fleet-pricing">Get Rental Pricing</a>
             </article>
           </div>
         </div>
@@ -418,9 +430,9 @@ export default async function TrailerLandingPage({ params }) {
               href="#request"
               className="simple-btn"
               data-analytics="trailer-workflow-availability"
-              data-analytics-label={`Request ${page.shortTitle} availability`}
+              data-analytics-label={`Get ${page.shortTitle} pricing`}
             >
-              Check Trailer Availability
+              Get Rental Pricing
             </a>
           </div>
         </div>
@@ -477,9 +489,9 @@ export default async function TrailerLandingPage({ params }) {
         <a
           href="#request"
           data-analytics="trailer-mobile-availability"
-          data-analytics-label={`Check ${page.shortTitle} availability`}
+          data-analytics-label={`Get ${page.shortTitle} pricing`}
         >
-          Check Availability
+          Get Rental Pricing
         </a>
       </nav>
     </>

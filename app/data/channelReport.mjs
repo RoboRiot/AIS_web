@@ -1,6 +1,11 @@
 import { redactAnalyticsText } from "./analyticsPrivacy.mjs";
 import { getBusinessFormType } from "./leadIntent.mjs";
 
+const rentalActions = new Set([
+  "trailer-hero-availability", "trailer-mobile-availability", "trailer-workflow-availability",
+  "trailer-fleet-pricing", "trailer-overview-pricing",
+]);
+
 export function buildChannelReport(events, qualifications = {}) {
   const groups = new Map();
   for (const event of events) {
@@ -20,8 +25,19 @@ export function buildChannelReport(events, qualifications = {}) {
     const key = JSON.stringify(dimension);
     if (!groups.has(key)) groups.set(key, { ...dimension, visitors: new Set(), pageViews: 0,
       phoneClicks: 0, emailClicks: 0, accepted: new Set(), qualified: new Set(), unreviewed: new Set(),
-      trailerInquiries: 0, otherInquiries: 0, reviewedNotQualified: 0 });
+      trailerInquiries: 0, otherInquiries: 0, reviewedNotQualified: 0,
+      trailerVisits: new Set(), pricingRequests: new Set(), rentalStarts: new Set(), rentalPhoneTaps: new Set() });
     const row = groups.get(key);
+    const trailerPage = /^\/trailers(?:\/|$)/.test(event.path || "");
+    const session = event.sessionHash;
+    if (session && trailerPage) {
+      if (event.eventType === "page_view") row.trailerVisits.add(session);
+      if (event.eventType === "click" && rentalActions.has(properties.element)) row.pricingRequests.add(session);
+      if (event.eventType === "phone_click" && properties.call_line === "ais_toll_free") row.rentalPhoneTaps.add(session);
+    }
+    if (session && event.eventType === "form_start" && event.formType === "trailer_request") {
+      row.rentalStarts.add(session);
+    }
     if (event.eventType === "page_view") {
       row.pageViews++;
       if (event.visitorHash) row.visitors.add(event.visitorHash);
@@ -40,8 +56,11 @@ export function buildChannelReport(events, qualifications = {}) {
     else if (["spam", "unqualified", "duplicate", "disqualified"].includes(qualification)) row.reviewedNotQualified++;
     else row.unreviewed.add(leadId);
   }
-  return [...groups.values()].map(({ visitors, accepted, qualified, unreviewed, ...row }) => ({
+  return [...groups.values()].map(({ visitors, accepted, qualified, unreviewed,
+    trailerVisits, pricingRequests, rentalStarts, rentalPhoneTaps, ...row }) => ({
     ...row, trackedVisitors: visitors.size, acceptedInquiries: accepted.size,
+    trailerPageSessions: trailerVisits.size, trailerPricingCtaSessions: pricingRequests.size,
+    trailerFormStartSessions: rentalStarts.size, trailerTollFreeTapSessions: rentalPhoneTaps.size,
     qualifiedLeads: qualified.size, unreviewedInquiries: unreviewed.size,
   })).sort((a, b) => b.qualifiedLeads - a.qualifiedLeads || b.acceptedInquiries - a.acceptedInquiries || b.trackedVisitors - a.trackedVisitors);
 }

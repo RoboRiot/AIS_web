@@ -28,7 +28,7 @@ export default function MobileMri({ showFleetPricing = true }) {
                         <h2>Mobile MRI & CT Trailer <span>Rental and Service</span></h2>
                         <p>Need dependable mobile MRI trailer or mobile CT trailer coverage? Our team delivers flexible MRI trailer rental and CT trailer rental options, plus 24/7 technical support. We service major OEM platforms including GE mobile MRI, Siemens mobile MRI, and Toshiba/Canon mobile imaging systems, with experienced technicians focused on uptime, image quality, and patient throughput.</p>
                         <p>We help facilities plan around mobile MRI trailer cost factors, replacement timelines, mobile CT scan trailer needs, portable CT trailer support, and mobile PET/CT trailer operations. Whether the need is emergency downtime coverage or a planned long-term lease, the goal is the same: keep diagnostic imaging available for patients.</p>
-                        <Link href="/contact" className="simple-btn">Contact Us for More Details</Link>
+                        <Link href="/contact?inquiry=trailer" className="simple-btn" data-analytics="trailer-overview-pricing">Get Rental Pricing</Link>
                     </section>
                     <figure data-aos="fade-right" data-aos-duration="1000"><Image src={weDoImage} alt="Mobile MRI trailer service and rental support" /></figure>
                 </div>

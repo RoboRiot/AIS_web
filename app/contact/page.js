@@ -10,7 +10,7 @@ import Testimonial from "../home/testimonial/Testimonial";
 import { ensureRecaptchaScript, executeRecaptcha } from '@/components/utils/recaptcha';
 import RecaptchaStatus from '@/components/forms/RecaptchaStatus';
 import { evaluateBotSignals } from '@/components/utils/antiBot';
-import { FORM_LIMITS, sanitizeLeadForm } from '@/components/utils/formSecurity';
+import { FORM_LIMITS, sanitizeCallback, sanitizeLeadForm } from '@/components/utils/formSecurity';
 import { submitLead } from '@/components/utils/submitLead';
 import { announceFormOpen, createLeadId, trackWebsiteEvent } from '@/components/utils/analytics';
 import { inferLeadFormType, requiresContactPhone } from '@/app/data/leadIntent.mjs';
@@ -32,10 +32,10 @@ const FORM_COPY = {
     submitLabel: "Request Service Support",
   },
   trailer_request: {
-    title: <>Check <span>Trailer Availability</span></>,
-    intro: "Share the modality, site location, target dates, and any preferred system so our team can confirm the best coverage path.",
+    title: <>Get <span>Rental Pricing</span></>,
+    intro: "Our rental team will call you to discuss pricing, dates and available systems.",
     messagePlaceholder: "Modality, location, target dates, and system preference",
-    submitLabel: "Check Trailer Availability",
+    submitLabel: "Request a Callback",
   },
   part_request: {
     title: <>Request <span>Imaging Parts</span></>,
@@ -114,6 +114,7 @@ export default function Contact() {
   }, [formType, formContext, leadId]);
 
   const copy = FORM_COPY[formType] || FORM_COPY.contact_form;
+  const rental = formType === "trailer_request";
   const recordError = (stage, reason = "") => {
     trackWebsiteEvent("form_error", {
       form_type: formType,
@@ -141,7 +142,7 @@ export default function Contact() {
     }
 
     const specializedRequest = requiresContactPhone(formType);
-    if (specializedRequest && phone.replace(/\D/g, "").length < 7) {
+    if (!rental && specializedRequest && phone.replace(/\D/g, "").length < 7) {
       setIsError(true);
       setFeedbackMessage("Please enter a valid phone number.");
       recordError("validation", "phone");
@@ -150,12 +151,14 @@ export default function Contact() {
     const messageWithPhone = phone
       ? [`Phone: ${phone}`, "", message].join("\n")
       : message;
-    const { sanitized, errors } = sanitizeLeadForm({
-      name,
-      email,
-      message: messageWithPhone,
-      ...(submissionFormType === "part_request" ? { partNumber } : {}),
-    });
+    const { sanitized, errors } = rental
+      ? sanitizeCallback({ name, callbackPhone: phone, email, message })
+      : sanitizeLeadForm({
+          name,
+          email,
+          message: messageWithPhone,
+          ...(submissionFormType === "part_request" ? { partNumber } : {}),
+        });
     if (errors.length) {
       setIsError(true);
       setFeedbackMessage(errors[0]);
@@ -174,6 +177,7 @@ export default function Contact() {
       }
       const result = await submitLead({
         ...sanitized,
+        ...(rental && { requestMode: "callback" }),
         token,
         action: submissionFormType,
         formType: submissionFormType,
@@ -191,7 +195,8 @@ export default function Contact() {
         submissionFormType === "service_request"
           ? "Service request received. Our team will review the issue and follow up as quickly as possible."
           : submissionFormType === "trailer_request"
-            ? "Trailer request received. Our team will review availability and timing with you."
+            ? rental ? "Callback requested. Our rental team will call you about pricing and availability."
+              : "Trailer request received. Our team will review availability and timing with you."
             : submissionFormType === "part_request"
               ? "Part request received. Our team will review compatibility and availability with you."
             : "Message received. Our team will follow up with you soon."
@@ -213,6 +218,18 @@ export default function Contact() {
       setIsSubmitting(false);
     }
   };
+
+  const emailField = (
+    <li className={styles.field}>
+      <label htmlFor="contact-email">Email{rental && " (optional)"}</label>
+      <input id="contact-email" placeholder="you@company.com" type="email"
+        value={email}
+        maxLength={FORM_LIMITS.email}
+        autoComplete="email"
+        onChange={(e) => setEmail(e.target.value)}
+        required={!rental} />
+    </li>
+  );
 
   return (
     <>
@@ -275,21 +292,12 @@ export default function Contact() {
                 <input id="contact-name" placeholder="Your name" type="text"
                 value={name}
                 maxLength={FORM_LIMITS.name}
-                pattern=".{3,}"
-                title="Please enter at least 3 characters"
+                minLength={rental ? 1 : 3}
+                autoComplete="name"
                 onChange={(e) => setName(e.target.value)}
                 required />
               </li>
-              <li className={styles.field}>
-                <label htmlFor="contact-email">Email</label>
-                <input id="contact-email" placeholder="you@company.com" type="email"
-                value={email}
-                maxLength={FORM_LIMITS.email}
-                pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
-                title="Please enter valid email address"
-                onChange={(e) => setEmail(e.target.value)}
-                required />
-              </li>
+              {!rental && emailField}
                 <li className={styles.field}>
                   <label htmlFor="contact-phone">
                     Phone{requiresContactPhone(formType) ? "" : " (optional)"}
@@ -299,12 +307,13 @@ export default function Contact() {
                     placeholder="Your phone number"
                     type="tel"
                     value={phone}
-                    maxLength={30}
+                    maxLength={rental ? FORM_LIMITS.callbackPhone : 30}
                     autoComplete="tel"
                     onChange={(e) => setPhone(e.target.value)}
                     required={requiresContactPhone(formType)}
                   />
                 </li>
+              {rental && emailField}
               {formType === "part_request" && (
                 <li className={styles.field}>
                   <label htmlFor="contact-part-number">OEM part number</label>
@@ -321,12 +330,12 @@ export default function Contact() {
                 </li>
               )}
               <li className={styles.field}>
-                <label htmlFor="contact-message">Request details</label>
+                <label htmlFor="contact-message">Request details{rental && " (optional)"}</label>
                 <textarea id="contact-message" placeholder={copy.messagePlaceholder}
                 value={message}
                 maxLength={FORM_LIMITS.message}
                 onChange={(e) => setMessage(e.target.value)}
-                required></textarea>
+                required={!rental}></textarea>
               </li>
               <li><RecaptchaStatus /></li>
               <li>

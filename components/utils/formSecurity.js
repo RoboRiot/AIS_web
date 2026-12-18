@@ -76,7 +76,7 @@ export const sanitizeLeadForm = (values = {}, options = {}) => {
   return { sanitized, errors };
 };
 
-export const sanitizeServiceCallback = ({ name, callbackPhone, email, message } = {}) => {
+export const sanitizeCallback = ({ name, callbackPhone, email, message } = {}) => {
   const sanitized = {
     name: typeof name === "string" ? normalizeInput(name, FORM_LIMITS.name) : "",
     callbackPhone: typeof callbackPhone === "string" ? callbackPhone.trim() : "",

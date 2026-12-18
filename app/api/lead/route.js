@@ -6,7 +6,7 @@ import {
   buildLeadEmailHtml,
   buildLeadText,
   sanitizeLeadForm,
-  sanitizeServiceCallback,
+  sanitizeCallback,
 } from "@/components/utils/formSecurity";
 import {
   cleanPath,
@@ -20,6 +20,7 @@ import {
 import { normalizeLeadAnalytics, normalizeFormType } from "@/app/data/leadAnalytics.mjs";
 import { canMeasureOpenAiLead, createOpenAiConversion, deliverOpenAiConversion } from "@/app/data/openAiConversions.mjs";
 import { classifyLeadIntent, getBusinessFormType } from "@/app/data/leadIntent.mjs";
+import { resolveCallback } from "@/app/data/callbackRequest.mjs";
 import { assessRecaptcha } from "@/app/data/recaptchaPolicy.mjs";
 import { formTimingFailure } from "@/app/data/formTiming.mjs";
 import { BUSINESS_PHONE } from "@/app/data/businessContact.mjs";
@@ -55,11 +56,6 @@ const FORM_CONFIG = {
     label: "Trailer rental request",
   },
 };
-
-const CALLBACK_MODALITIES = new Map([
-  ["/services/mri-service", "MRI"],
-  ["/services/ct-service", "CT"],
-]);
 
 const getRecipients = () =>
   (process.env.EMAIL_RECIPIENTS || process.env.emailAccounts || "")
@@ -153,8 +149,8 @@ export async function POST(request) {
 
     const payload = await readJsonBody(request, 16_384);
     const config = FORM_CONFIG[payload.formType];
-    const callbackModality = payload.requestMode === "callback" ? CALLBACK_MODALITIES.get(payload.sourcePage) : null;
-    if (payload.requestMode === "callback" && (payload.formType !== "service_request" || !callbackModality)) {
+    const callback = payload.requestMode === "callback" ? resolveCallback(payload.formType, payload.sourcePage) : null;
+    if (payload.requestMode === "callback" && !callback) {
       return NextResponse.json({ error: "Invalid callback request." }, { status: 400 });
     }
     const analytics = normalizeLeadAnalytics(payload.analytics);
@@ -201,7 +197,7 @@ export async function POST(request) {
       }, { status: 403 });
     }
 
-    const { sanitized, errors } = callbackModality ? sanitizeServiceCallback(payload) : sanitizeLeadForm({
+    const { sanitized, errors } = callback ? sanitizeCallback(payload) : sanitizeLeadForm({
       name: payload.name,
       email: payload.email,
       message: payload.message,
@@ -218,16 +214,16 @@ export async function POST(request) {
       ? "Traffic originated outside the United States"
       : "";
 
-    const selectedFormType = callbackModality ? "service_request" : normalizeFormType(payload.selectedFormType) || payload.formType;
-    const intent = classifyLeadIntent(payload.formType, callbackModality || sanitized.message);
+    const selectedFormType = callback ? payload.formType : normalizeFormType(payload.selectedFormType) || payload.formType;
+    const intent = classifyLeadIntent(payload.formType, callback?.modality || sanitized.message);
     const reportingFormType = getBusinessFormType(intent);
     if (reportingFormType !== selectedFormType) intent.intentSource = "message_inference";
     const reportingConfig = FORM_CONFIG[reportingFormType];
     const leadDetails = {
       ...sanitized,
-      leadType: callbackModality ? `${callbackModality} service callback` : reportingConfig.label,
+      leadType: callback?.leadType || reportingConfig.label,
       sourcePage: cleanPath(payload.sourcePage),
-      context: callbackModality ? `${callbackModality.toLowerCase()}-service-callback` : cleanText(payload.context, 200),
+      context: callback?.context || cleanText(payload.context, 200),
       trafficCountry,
       reviewFlag,
     };
@@ -260,7 +256,7 @@ export async function POST(request) {
     const mailPayload = {
       to,
       message: {
-        subject: callbackModality ? `[AIS WEBSITE] ${callbackModality} Service Callback Request` : reportingConfig.subject,
+        subject: callback?.subject || reportingConfig.subject,
         text: buildLeadText(leadDetails),
         ...(sanitized.email ? { replyTo: sanitized.email, email: sanitized.email } : {}),
         partNumber: sanitized.partNumber || null,

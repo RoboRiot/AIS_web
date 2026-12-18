@@ -3,9 +3,56 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { inferLeadFormType } from "../app/data/leadIntent.mjs";
 import { LEGACY_TRAILER_REDIRECTS } from "../app/data/seoRoutes.mjs";
-import { trailerLandingPages } from "../app/data/serviceLandingPages.js";
+import { startingLeasePrice, trailerLandingPages } from "../app/data/serviceLandingPages.js";
+import { resolveCallback } from "../app/data/callbackRequest.mjs";
+import { buildChannelReport } from "../app/data/channelReport.mjs";
 import { createAttributionReader } from "../app/data/browserAttribution.mjs";
 import { normalizeLeadAnalytics } from "../app/data/leadAnalytics.mjs";
+
+test("rental pages accept only the correct callback type and use their own published rates", () => {
+  assert.equal(trailerLandingPages.length, 12);
+  for (const page of trailerLandingPages) {
+    const path = `/trailers/${page.slug}`;
+    const callback = resolveCallback("trailer_request", path);
+    assert.equal(callback.context, page.slug);
+    assert.equal(callback.modality, page.modality.toUpperCase().replace("-", "/"));
+    assert.equal(resolveCallback("service_request", path), null);
+    assert.equal(resolveCallback("part_request", path), null);
+    const numeric = page.fleetPricing.filter(({ price }) => price.startsWith("$"));
+    const lowest = startingLeasePrice(page.fleetPricing);
+    if (!numeric.length) assert.equal(lowest, null);
+    else {
+      assert.ok(numeric.some(({ price }) => price === lowest));
+      const amount = price => Number(price.replace(/[$,]/g, ""));
+      assert.ok(numeric.every(({ price }) => amount(price) >= amount(lowest)));
+    }
+  }
+  assert.equal(resolveCallback("service_request", "/services/ct-service").subject, "[AIS WEBSITE] CT Service Callback Request");
+  assert.equal(resolveCallback("trailer_request", "/services/ct-service"), null);
+  assert.equal(resolveCallback("contact_form", "/contact"), null);
+  assert.equal(resolveCallback("trailer_request", "/trailers/unknown"), null);
+});
+
+test("pricing clicks, starts and toll-free taps count distinct sessions, never accepted leads", () => {
+  const base = { sessionHash: "fixture", path: "/trailers/mobile-mri-trailer-rental", acquisitionSource: "paid_search" };
+  const events = [
+    { ...base, eventType: "page_view" },
+    { ...base, eventType: "click", properties: { element: "trailer-hero-availability" } },
+    { ...base, eventType: "phone_click", properties: { call_line: "ais_toll_free" } },
+    { ...base, eventType: "form_start", formType: "trailer_request", path: "/contact" },
+    { ...base, eventType: "phone_click", properties: { call_line: "other" }, sessionHash: "other" },
+    { ...base, eventType: "phone_click", properties: { call_line: "ais_toll_free" }, path: "/parts", sessionHash: "other" },
+    { ...base, eventType: "form_open", formType: "trailer_request", sessionHash: "other" },
+  ];
+  const [row] = buildChannelReport([...events, ...events]);
+  assert.equal(row.trailerPageSessions, 1);
+  assert.equal(row.trailerPricingCtaSessions, 1);
+  assert.equal(row.trailerFormStartSessions, 1);
+  assert.equal(row.trailerTollFreeTapSessions, 1);
+  assert.equal(row.acceptedInquiries, 0);
+  assert.equal(row.qualifiedLeads, 0);
+  assert.doesNotMatch(JSON.stringify(row), /fixture/);
+});
 
 test("general contact requests recognize explicit mobile rental intent without overriding chosen categories", () => {
   for (const message of ["Please quote CT rental", "We need MRI leasing", "Need to rent a CT scanner",

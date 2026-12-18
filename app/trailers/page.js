@@ -115,7 +115,7 @@ export default function TrailersPage() {
           </div>
           <div className={styles.trailerClosingCta}>
             <p>Need help choosing the right mobile unit or checking availability?</p>
-            <Link href="/contact" className="simple-btn">Request Trailer Availability</Link>
+            <Link href="/contact?inquiry=trailer" className="simple-btn" data-analytics="trailer-overview-pricing">Get Rental Pricing</Link>
           </div>
         </div>
       </section>

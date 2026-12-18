@@ -459,3 +459,18 @@ export const getServiceLandingPage = (slug) =>
 
 export const getTrailerLandingPage = (slug) =>
   trailerLandingPages.find((page) => page.slug === slug);
+
+// Use only rates actually listed for this page, never another manufacturer's floor.
+export function startingLeasePrice(fleetPricing) {
+  let lowest = Infinity;
+  let display = null;
+  for (const { price } of fleetPricing) {
+    if (!/^\$\d{1,3}(,\d{3})*$/.test(price)) continue;
+    const monthly = Number(price.slice(1).replaceAll(",", ""));
+    if (monthly > 0 && monthly < lowest) {
+      lowest = monthly;
+      display = price;
+    }
+  }
+  return display;
+}

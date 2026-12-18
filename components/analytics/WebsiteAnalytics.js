@@ -47,16 +47,18 @@ export default function WebsiteAnalytics() {
     const onClick = (event) => {
       const element = event.target.closest?.("a, button, [data-analytics]");
       if (!element || element.dataset.analyticsIgnore === "true") return;
+      const communicationEvent = communicationEventFor(element);
+      const label = communicationEvent === "phone_click" ? "Call AIS" : labelFor(element);
       trackWebsiteEvent("click", {
         element: element.dataset.analytics || element.tagName.toLowerCase(),
-        label: labelFor(element),
+        label,
         destination: destinationFor(element),
         link_location: pathname || "/",
       });
-      const communicationEvent = communicationEventFor(element);
       if (communicationEvent) {
         trackWebsiteEvent(communicationEvent, {
-          label: labelFor(element),
+          label,
+          element: element.dataset.analytics || "a",
           destination: destinationFor(element),
           link_location: element.dataset.analyticsSource || pathname || "/",
           ...(communicationEvent === "phone_click" ? getPhoneClickMeasurement({
@@ -71,8 +73,9 @@ export default function WebsiteAnalytics() {
       const formType = form?.dataset.formType;
       if (!formType) return;
       const leadId = form.dataset.leadId || createLeadId();
-      if (startedForms.get(form) === leadId) return;
-      startedForms.set(form, leadId);
+      const startKey = `${leadId}:${formType}`;
+      if (startedForms.get(form) === startKey) return;
+      startedForms.set(form, startKey);
       form.dataset.leadId = leadId;
       trackWebsiteEvent("form_start", {
         form_type: formType,

@@ -144,10 +144,14 @@ function stageSource() {
   write('source-ready.json',{source,release,dependencySource:oldApp+'/node_modules',baselineDependenciesUnmodified:true,privateConfigurationWritten:true,diskBytes:disk()},true);
   console.log(JSON.stringify({sourceReady:true,source,diskBytes:disk()}));
 }
+function assertReleaseTests(tests) {
+  assert.equal(tests.repository,242);
+  assert.equal(tests.recovery,11);
+}
 async function installArtifact() {
   assertOld();assert(read('source-ready.json').source===source);assert(disk()>1.1*1024**3);
   const revision=process.argv[3];assert(/^[0-9a-f]{40}$/.test(revision));
-  const root='.next-releases/'+release,transport=stage+'/artifact';assert(!fs.existsSync(app+'/'+root));
+  const root='.next-releases/'+release,transport=stage+'/artifact-242';assert(!fs.existsSync(app+'/'+root));
   fs.mkdirSync(transport,{mode:0o700});
   const download=async(file,max)=>{const r=await fetch('https://raw.githubusercontent.com/RoboRiot/AIS_web/'+revision+'/ops/artifact/'+file,{signal:AbortSignal.timeout(60000)});assert.equal(r.status,200);const b=Buffer.from(await r.arrayBuffer());assert(b.length<=max);fs.writeFileSync(transport+'/'+file,b,{flag:'wx',mode:0o600});return b;};
   const manifestBytes=await download('manifest.json',128*1024);assert.equal(sha(manifestBytes),artifactManifestSha256,'Manifest not verified against CI artifact');const manifest=JSON.parse(manifestBytes);
@@ -157,7 +161,7 @@ async function installArtifact() {
   assert(Number.isSafeInteger(manifest.checks.tests.repository)&&manifest.checks.tests.repository>0);
   assert(Number.isSafeInteger(manifest.checks.tests.recovery)&&manifest.checks.tests.recovery>0);
   assert.equal(manifest.checks.lint,'passed');
-  assert.equal(manifest.checks.tests.repository,238);
+  assertReleaseTests(manifest.checks.tests);
   assert.equal(manifest.checks.publicSitemapDocuments,84);
   assert.equal(manifest.checks.phoneBrowser.release,release);
   const privateBrowser=manifest.checks.preArrivalBrowser;

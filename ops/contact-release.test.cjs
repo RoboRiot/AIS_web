@@ -27,12 +27,12 @@ function fixture(initial,log='',options={}){
   const context=vm.createContext({Buffer,console:{log(){}},process:{},setTimeout,testOptions:options,
     require:id=>id==='node:fs'?fakeFs:id==='node:child_process'?fakeCp:require(id),module:{exports:{}}});
   let code=original.replace(/main\(\)\.catch\(error=>\{console\.error\(error\.message\);process\.exitCode=1;\}\);\s*$/,
-    'ready=async()=>{};smoke=async()=>{if(testOptions.failDuringSmoke)testOptions.browserFailed=true;};module.exports={rollback,checkRuntimeLog,assertCandidatePhones,assertArtifactPins,finalize,assertRental};');
+    'ready=async()=>{};smoke=async()=>{if(testOptions.failDuringSmoke)testOptions.browserFailed=true;};module.exports={assertReleaseTests,rollback,checkRuntimeLog,assertCandidatePhones,assertArtifactPins,finalize,assertRental};');
   assert.notEqual(code,original,'Entry point must be removed before isolated test');
   code=code.replace("PENDING_VERIFIED_MANIFEST_SHA256",'0'.repeat(64)).replace("PENDING_VERIFIED_WORKFLOW_RUN_ID",'12345');
   if(options.pendingPin==='manifest')code=code.replace(/const artifactManifestSha256 = '[^']+';/,"const artifactManifestSha256 = 'PENDING_VERIFIED_MANIFEST_SHA256';");
   if(options.pendingPin==='workflow')code=code.replace(/const artifactWorkflowRunId = '[^']+';/,"const artifactWorkflowRunId = 'PENDING_VERIFIED_WORKFLOW_RUN_ID';");
-  vm.runInContext(code,context);return{run:()=>context.module.exports.rollback(),finalize:()=>context.module.exports.finalize(),checkLog:p=>context.module.exports.checkRuntimeLog(p),checkPhones:body=>context.module.exports.assertCandidatePhones(body,'/contact'),checkPins:()=>context.module.exports.assertArtifactPins(),checkRental:context.module.exports.assertRental,calls,writes};
+  vm.runInContext(code,context);return{run:()=>context.module.exports.rollback(),finalize:()=>context.module.exports.finalize(),checkLog:p=>context.module.exports.checkRuntimeLog(p),checkPhones:body=>context.module.exports.assertCandidatePhones(body,'/contact'),checkPins:()=>context.module.exports.assertArtifactPins(),checkRental:context.module.exports.assertRental,checkTests:context.module.exports.assertReleaseTests,calls,writes};
 }
 test('rollback restores captured release if candidate is present',async()=>{
   const f=fixture([record(newApp)]);await f.run();
@@ -99,4 +99,11 @@ test('missing repaired-link verification never persists the candidate',async()=>
   const f=fixture([],'',{missingLinks:true});
   await assert.rejects(f.finalize(),/Missing catalog browser verification/);
   assert.equal(f.calls.length,0);
+});
+test('pinned package and installer agree on exact test counts and reject stale results',()=>{
+  const f=fixture([]);
+  const manifest=require('./artifact/manifest.json');
+  assert.doesNotThrow(()=>f.checkTests(manifest.checks.tests));
+  assert.throws(()=>f.checkTests({...manifest.checks.tests,repository:238}));
+  assert.throws(()=>f.checkTests({...manifest.checks.tests,recovery:0}));
 });

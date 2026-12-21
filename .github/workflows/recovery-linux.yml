@@ -1,7 +1,7 @@
-name: Build and verify AIS rental callback release
+name: Build and verify AIS rental and catalog release
 on:
   push:
-    branches: [codex/rental-linux-20261218]
+    branches: [codex/contact-linux-20261221]
 permissions:
   contents: read
 jobs:
@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_REVISION: 84d47c3c4ad6e17a1350aebd10863e3f89748c78
-      RELEASE: 84d47c3c4ad6-linux-20261218
+      SOURCE_REVISION: a36728bd047380cd8f2037e02617bab774579b1a
+      RELEASE: a36728bd0473-linux-20261221
       LOCK_SHA256: 8fa2e6a028b0833f15b1c0ec23ccbd179c582d117bbf8bdef78178f6ac3a9e9a
       ROUTE_SHA256: 16f4ca5798eef0259868bd4328e200d280983734c3135728590bc5898a36abc5
       RECOVERY_TEST_SHA256: c8beb051f46a8017ce228fb280940a035db769589eb63280a16afcf30381dcff
@@ -19,7 +19,7 @@ jobs:
       - name: Check out only the pinned source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 84d47c3c4ad6e17a1350aebd10863e3f89748c78
+          ref: a36728bd047380cd8f2037e02617bab774579b1a
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -156,7 +156,7 @@ jobs:
       - name: Retain the reviewed release artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ais-rental-linux-84d47c3
+          name: ais-contact-linux-a36728b
           path: |
             ${{ runner.temp }}/ais-artifact/release.tar.gz.enc
             ${{ runner.temp }}/ais-artifact/manifest.json
@@ -166,7 +166,7 @@ jobs:
       - name: Retain desktop and mobile previews
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ais-rental-preview-84d47c3
+          name: ais-contact-preview-a36728b
           path: |
             ${{ runner.temp }}/phone-preview/
             ${{ runner.temp }}/pre-arrival-preview/

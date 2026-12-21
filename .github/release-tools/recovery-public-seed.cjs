@@ -62,7 +62,7 @@ async function main() {
     const raw=new Map(), {XMLParser}=appRequire('fast-xml-parser');
     let entries=[];
     let snapshot;
-    if(process.env.AIS_PUBLIC_SITEMAP){snapshot=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(process.env.AIS_PUBLIC_SITEMAP)));entries=snapshot.entries;Object.assign(hashes,snapshot.hashes);assert.equal(entries.length,7983);assert.equal(Object.keys(hashes).length,84);}
+    if(process.env.AIS_PUBLIC_SITEMAP){snapshot=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync(process.env.AIS_PUBLIC_SITEMAP)));entries=snapshot.entries;Object.assign(hashes,snapshot.hashes);assert.equal(entries.length,7986);assert.equal(Object.keys(hashes).length,84);}
     else{
       const tree=await verifySitemaps(async p=>{const s=await get(p);raw.set(p,s);hashes[p]=digest(s);return s;});
       for(const doc of tree.documents.filter(d=>d.path.startsWith('/sitemaps/products/'))){

@@ -6,13 +6,13 @@
   },
   "checks": {
     "tests": {
-      "repository": 238,
+      "repository": 242,
       "recovery": 11
     },
     "lint": "passed",
     "publicSitemapDocuments": 84,
     "phoneBrowser": {
-      "release": "84d47c3c4ad6-linux-20261218",
+      "release": "a36728bd0473-linux-20261221",
       "localOnly": true,
       "externalRequestsBlocked": true,
       "productData": "read-only public catalog fixture",
@@ -231,7 +231,7 @@
       ]
     },
     "preArrivalBrowser": {
-      "release": "84d47c3c4ad6-linux-20261218",
+      "release": "a36728bd0473-linux-20261221",
       "localOnly": true,
       "externalRequestsBlocked": true,
       "syntheticAuthentication": true,
@@ -294,28 +294,28 @@
       "errors": []
     }
   },
-  "release": "84d47c3c4ad6-linux-20261218",
-  "sourceRevision": "84d47c3c4ad6e17a1350aebd10863e3f89748c78",
+  "release": "a36728bd0473-linux-20261221",
+  "sourceRevision": "a36728bd047380cd8f2037e02617bab774579b1a",
   "nodeVersion": "v22.23.4",
   "platform": "linux",
   "arch": "x64",
   "archive": "release.tar.gz",
-  "sizeBytes": 5180372,
-  "sha256": "57d150d9aa2479343f44de1008997d7a97b5e56eb5afb36cae3d1e6115f8d907",
+  "sizeBytes": 5183690,
+  "sha256": "a53d0dc87c705f120c5e521d191ade354db2a25dc5b165325050eeeb608a501f",
   "publicConfigSha256": {
     "NEXT_PUBLIC_RECAPTCHA_SITE_KEY": "7c5325217329a2e8847d34e36a6d2af5e5122a32826fcaabd93b7eb56c28f88a"
   },
-  "workflowRunId": "50367250300",
+  "workflowRunId": "50870421967",
   "transport": {
     "algorithm": "AES-256-GCM",
     "wrap": "RSA-OAEP-SHA256",
     "file": "release.tar.gz.enc",
-    "sha256": "4fe60126767ba6f14bfa3c6557594dc9accb7d71e6079fa51c8d78d32daf3f71",
-    "sizeBytes": 5180372,
-    "ivBase64": "C2pOuQjhviegFIxT",
-    "tagBase64": "DPkgdrxhFy/cZbcSxrmI2Q==",
-    "serverWrappedKeyBase64": "PyyUTjg/DyFN0ZoRvlOfkGLK7En3XEa2EUU31G5SXxftaFoy/y0dlTcaDedOwlz1YE7HgYuHS+MCCk24Uci3zZPbiOK3d59eMY7YCcFxKWNBkl/bGntjS6uumD/nkRRJ19SK9HxFLfLkQkNQvp8hmVVL+UHWvqvfb6imv6mQ4XfvjgxjH1Ko+gsMpy6XN5fekzTCaoyViwLQOnjJlgtS2hPSrG+SF8RtgRheEQSLRF7oXuchIrNmgTU/CvsSzB430tCoXzjd0guv+174vLlsSqF+I96DMScSMBBzVUTIuaFQwUUOTtE+CffXwpQsKqTfFNztEtKEgHLJSYmTY1sfEO8UaaduhbscJRP9LLJaTa4uj4bDGQHHIDb6cZ203vrFSmeGw7ZbrdNouJZKCWj+iyvHC5pwtuWtiE25+QbZb8a+LNGl4zTeyONA0da79cv3P1IWsPnthjea3c+LsryVsBX6SiVH5ITEY/Oq9/KwDgaJBTzTvr/wrs5vPO29Mhl4",
+    "sha256": "78cafde9d3196eb05d89a53f4bb5b16a16f3af24eb8040edca65008cd2bc7c78",
+    "sizeBytes": 5183690,
+    "ivBase64": "7+qWOlN7nJCJO3r8",
+    "tagBase64": "dV9EKiPe/l1G3z1NQxuP9Q==",
+    "serverWrappedKeyBase64": "uPk3Khg5WVZTpVhO8Rr4COp/CTws6kTfvdVCNSRD4DPqwfL9uSOcQbjy4Tjyb70O6Pr2ecTov6waV9bBy5dxQP0v1IvmEo1MLcQWWGZIfR66fl0KH55Nd0cyPnUgSlVYJMeqsaAxcdF9Fe/T9aSFemTfLs1bc5cyN6eBcRhg9OyIJdpE4ZsMTcOJE4j5+scx+WOaSx7h/Phm5IQtRNHeZohtQa2DcWJ0AkfaaStYTN17u3Bunu619+zyxk4dA+QrX8IgNI8rU1fjTlrdUQDMW0iY6w4eoQEMnj1zkhDT7w9C9VKBh8iVpPrggx7YbrP6mRor8QzmDSLl3bNeD7JaGjFBHlQVtZxak+uERI2iT3SEzyr9c6y1nnOsAUJb0GxQhvtuwXD2E/MnZKWuP9Iz5zcDfC5ui5S07LLEvBDoWkHaPM8XN4GQNtKcAds/9Gav1IIHQXDRBD93FHCs5PpwnU18g+s2vweqWY3vFYY/LcR/QK12IhMRDUjq0jLuHfmB",
     "serverPublicKeySha256": "49fdcd0d2cb9dce16ecc323f4ba1ae2e860e9d648ee23eb3ec1f4a09aac40869",
-    "localWrappedKeyBase64": "xdSy0lYgcB8XwVpA2WTAKnzKbsml5ORhSQWnhCQUfrtYUseJ3njPJDmy4nMOvYd9K8N7Fo+q9MENnc/79l4x1QpKcDcOKpmH+Z4rmP9+q9jFSllYQWJDU/7zQ2/5rawq3ttG8+H2nHJY7EIPsvhtkhEGHa1Iu1vio7Qo0Wk1A+sDCiHUJpg5lM4DPVaXU7ZteIY3IYGi3X79Rsam8nRl//Gv9GhJHUgUwz3BkjTTGY1pfn/PZS1NXu1NLuVIznZs7iMm3AXAPkr5tFMnrLitin0HVnT7N6KbU/Mi4TRn4XEOjKvyyeZBbUAG1ipZq+tI4usvaxVxFYuAixpgDpjk5PUgN4SZzgRbxLFNgsKlQojJdyQsyzivmpsr+hDjRfq9lJtTK94FG46aDjgvXdPpnQWOr3kdiUB1INK90eQF+vr4irV2ybEVcPbdIcok8wbzSADnJtPhNVs9UM+gQEigCZmNdY+tCWtiPSoQ+FEgXBUypnbSgpq3Q31vvG2PDtCY"
+    "localWrappedKeyBase64": "fam72bu6YGMRqQIHH1btCGDkbrCRH0ZpE+y9pS46sEHGNX/51I9XVM0etdZsQZ5b+8EK/LmKOB/K99Junq7axGxafePZ5aaZ+PVeLC9MsOTgQA5dgTaVhFy2CZWrjRxIT6YW3FIw6HUx5lXNGTS1PzHsUgQj+T0NsIG9CKJ5IMTvc0mpTaBnGsoAWmuIMtzyZo6L48czq/xy6Xg66XHs5CFY8ZJWJIFmlTX2J+tNGFhf4K22Q3nS6SZNLqV8R2jB8qKUE8UQjD7teWHmND2pV8xpXpjDe4f/IRJYP4Sw/wvPsRzypdqTtkiU2xKvDWMlIaDZp2qo895pFBc7Bmc4D2Cy/oubzLFFk0uua6FEB4/FA/L0EViDtDvXS8JdO11zEQLKr41qOr5bZsjqUse9co86F/9f+yDkP5HkUA59UXeHFn6Z8srHQon99QXuMQuLubMKZsaJ1UPDMP0I62mihgcKUMwzb555r8zIOl33fjhy+FylrBLg0IeMT1COL7n6"
   }
 }

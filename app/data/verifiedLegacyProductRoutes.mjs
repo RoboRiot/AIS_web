@@ -1,6 +1,14 @@
 // Observed historical URLs, reconciled with exact current catalog identities.
 // Evidence and deliberately unresolved URLs: docs/legacy-url-repairs-2026-10-26.md.
 export const verifiedLegacyProductRoutes = [
+  // parseProductSlug normalizes the --id separator to -id for alias lookup.
+  ["pdas-adb-asm-with-ddif-5488016", "SC153125BA0336", "5488016", "GE"],
+  ["terminal-servrerpwr-supply-2379186", "4a864487dab0", "2379186", "GE"],
+  ["46-264776g1-dynamic-disable-filter-module-id-74656d702d3434", "SC459C79FEAAFC", "46-264776G1", "GE"],
+  ["46-307878g1-hydraulic-oil-filter-id-74656d702d3437", "SC6D3D448CBAB6", "46-307878G1", "GE"],
+  ["46-321312g3-hybrid-splitter-id-74656d702d3531", "SC498358833658", "46-321312G3", "GE"],
+  ["46-317758p18-squeeze-bulb-and-tubing-id-74656d702d3438", "SCD3D07AFF8FD7", "46-317758P18", "GE"],
+  ["46-317758p18-squeeze-bulb-and-tubing-temp-48", "SCD3D07AFF8FD7", "46-317758P18", "GE"],
   ["proportioal-valve-assy-positoning-gt-5127284-4", "39abd5a86486", "5127284-4", "GE"],
   ["vdip64-pwa-vct-only-2382000", "e90a062096a7", "2382000", "GE"],
   ["encoder-cradle-danaher-2342727-3", "642eb1a8d389", "2342727-3", "GE"],

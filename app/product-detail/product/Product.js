@@ -172,10 +172,10 @@ export default function Product({ clickedProduct }) {
                         <span> <b>AIS Item ID:</b> {clickedProduct?.id}</span>
                         <span>
                             <b>Categories:</b>{" "}
-                            <Link href={`/parts?OEM=${encodeURIComponent(clickedProduct.OEM || "")}`}>
-                                {clickedProduct?.OEM}
+                            <Link href={cleanText(clickedProduct.OEM) ? `/parts?OEM=${encodeURIComponent(clickedProduct.OEM)}` : "/parts"}>
+                                {cleanText(clickedProduct.OEM) || "All parts"}
                             </Link>
-                            {clickedProduct?.Modality && (
+                            {cleanText(clickedProduct.Modality) && (
                                 <>
                                     ,{" "}
                                     <Link href={buildPartsCategoryHref(clickedProduct.OEM, clickedProduct.Modality)}>

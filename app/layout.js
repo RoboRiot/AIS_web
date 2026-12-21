@@ -167,6 +167,7 @@ export default function RootLayout({ children }) {
         />
         <div className='body-wrapper'>
           <Header />
+          <div id="measurement-notice" />
           <main>
             {children}
           </main>

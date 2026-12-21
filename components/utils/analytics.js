@@ -1,7 +1,7 @@
 import { shouldCollectBrowserAnalytics } from "@/app/data/analyticsPolicy.mjs";
-import { analyticsPageUrl, analyticsReferrerUrl, redactAnalyticsText } from "@/app/data/analyticsPrivacy.mjs";
+import { analyticsReferrerUrl, redactAnalyticsText } from "@/app/data/analyticsPrivacy.mjs";
 import { CLICK_ID_KEYS, createAttributionReader } from "@/app/data/browserAttribution.mjs";
-import { createLeadEventDispatcher, ensureGoogleAnalytics } from "@/app/data/browserGoogleAnalytics.mjs";
+import { createLeadEventDispatcher, ensureGoogleAnalytics, measurementUrl } from "@/app/data/browserGoogleAnalytics.mjs";
 import { readAttributionHistory } from "@/app/data/attributionHistory.mjs";
 import { browserMeasurementConsent } from "@/app/data/marketingConsent.mjs";
 import { getLeadMeasurement } from "@/app/data/leadMeasurement.mjs";
@@ -136,13 +136,14 @@ const recordWebsiteEvent = (eventType, properties = {}, options = {}) => {
     }).catch(() => {});
   }
   if (eventType !== "page_view" && options.sendToGoogle !== false) {
+    if (eventType === "phone_click" && browserMeasurementConsent(window).analytics !== "granted") return;
     // Queue safely even if the Google script has not finished loading. Privacy gates above still apply.
     const gtag = ensureGoogleAnalytics(window, measurementId);
     const gaProperties = {
       ...safeProperties,
       ...attribution,
       page_path: payload.path,
-      page_location: analyticsPageUrl(window.location.href),
+      page_location: measurementUrl(window),
       page_referrer: analyticsReferrerUrl(document.referrer),
       send_to: measurementId,
     };

@@ -54,7 +54,7 @@ export default function WebsiteAnalytics() {
         label,
         destination: destinationFor(element),
         link_location: pathname || "/",
-      });
+      }, { sendToGoogle: communicationEvent !== "phone_click" });
       if (communicationEvent) {
         trackWebsiteEvent(communicationEvent, {
           label,

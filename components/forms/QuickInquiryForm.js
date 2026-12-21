@@ -36,6 +36,7 @@ export default function QuickInquiryForm({
   const [details, setDetails] = useState("");
   const [website, setWebsite] = useState("");
   const formRef = useRef(null);
+  const [formInView, setFormInView] = useState(false);
   const [startedAt] = useState(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -59,6 +60,13 @@ export default function QuickInquiryForm({
     ensureRecaptchaScript(recaptchaSiteKey);
     if (formRef.current) announceFormOpen(formType, source, getFormLeadId(formRef.current));
   }, [formType, recaptchaSiteKey, source]);
+
+  useEffect(() => {
+    if (!rental || !formRef.current || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => setFormInView(entry.isIntersecting));
+    observer.observe(formRef.current);
+    return () => observer.disconnect();
+  }, [rental, submitted]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -157,7 +165,8 @@ export default function QuickInquiryForm({
   );
 
   return (
-    <section id="request" className={`${styles.quickInquirySection} ${compact ? styles.quickInquiryCompact : ""} ${callback ? styles.callbackSection : ""}`} aria-label={title}>
+    <section id="request" data-form-visible={formInView && !submitted}
+      className={`${styles.quickInquirySection} ${compact ? styles.quickInquiryCompact : ""} ${callback ? styles.callbackSection : ""}`} aria-label={title}>
       <div className="container">
         <div className={styles.quickInquiryLayout}>
           <div className={styles.quickInquiryIntro}>

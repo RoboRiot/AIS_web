@@ -1,6 +1,37 @@
 import { analyticsPageUrl, analyticsReferrerUrl } from "./analyticsPrivacy.mjs";
 import { getLeadEventName } from "./leadAnalytics.mjs";
-import { synchronizeGoogleConsent } from "./marketingConsent.mjs";
+import { browserMeasurementConsent, synchronizeGoogleConsent } from "./marketingConsent.mjs";
+
+export function measurementUrl(browser) {
+  const url = new URL(analyticsPageUrl(browser.location.href));
+  if (browserMeasurementConsent(browser).advertising !== "granted") {
+    for (const key of ["gclid", "gbraid", "wbraid", "msclkid"]) url.searchParams.delete(key);
+  }
+  return url.href;
+}
+
+export function createPageViewReporter() {
+  let path;
+  let reported = false;
+  return (browser, measurementId) => {
+    if (path !== browser.location.pathname) {
+      path = browser.location.pathname;
+      reported = false;
+    }
+    // A late opt-in covers the current page only, never the browsing history.
+    if (reported || browserMeasurementConsent(browser).analytics !== "granted") return false;
+    const gtag = ensureGoogleAnalytics(browser, measurementId);
+    gtag("event", "page_view", {
+      page_path: path,
+      page_location: measurementUrl(browser),
+      page_referrer: analyticsReferrerUrl(browser.document?.referrer),
+      page_title: browser.document?.title,
+      send_to: measurementId,
+    });
+    reported = true;
+    return true;
+  };
+}
 
 export function ensureGoogleAnalytics(browser, measurementId) {
   synchronizeGoogleConsent(browser);
@@ -8,7 +39,7 @@ export function ensureGoogleAnalytics(browser, measurementId) {
     browser.gtag("js", new Date());
     browser.gtag("config", measurementId, {
       anonymize_ip: true, send_page_view: false,
-      page_location: analyticsPageUrl(browser.location.href),
+      page_location: measurementUrl(browser),
       page_referrer: analyticsReferrerUrl(browser.document?.referrer),
     });
     browser.__aisGaMeasurementId = measurementId;

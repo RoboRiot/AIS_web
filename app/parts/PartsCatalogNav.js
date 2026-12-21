@@ -1,43 +1,7 @@
 import Link from "next/link";
 import styles from "./search.module.scss";
 
-const catalogGroups = [
-  {
-    slug: "ge",
-    name: "GE",
-    modalities: [
-      { slug: "mri", label: "MRI" },
-      { slug: "ct", label: "CT" },
-      { slug: "pet-ct", label: "PET/CT" },
-    ],
-  },
-  {
-    slug: "siemens",
-    name: "Siemens",
-    modalities: [
-      { slug: "mri", label: "MRI" },
-      { slug: "ct", label: "CT" },
-      { slug: "pet-ct", label: "PET/CT" },
-    ],
-  },
-  {
-    slug: "toshiba",
-    name: "Toshiba",
-    modalities: [
-      { slug: "mri", label: "MRI" },
-      { slug: "ct", label: "CT" },
-    ],
-  },
-  {
-    slug: "philips",
-    name: "Philips",
-    modalities: [
-      { slug: "mri", label: "MRI" },
-      { slug: "ct", label: "CT" },
-      { slug: "pet-ct", label: "PET/CT" },
-    ],
-  },
-];
+import { catalogGroups } from "@/app/data/seoRoutes.mjs";
 
 export default function PartsCatalogNav({
   activeOem = "",

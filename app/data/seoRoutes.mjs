@@ -1,16 +1,31 @@
-export const PART_CATEGORY_PATHS = [
-  "/parts/ge/mri",
-  "/parts/ge/ct",
-  "/parts/ge/pet-ct",
-  "/parts/siemens/mri",
-  "/parts/siemens/ct",
-  "/parts/siemens/pet-ct",
-  "/parts/toshiba/mri",
-  "/parts/toshiba/ct",
-  "/parts/philips/mri",
-  "/parts/philips/ct",
-  "/parts/philips/pet-ct",
+const modalities = [
+  { slug: "mri", label: "MRI" },
+  { slug: "ct", label: "CT" },
+  { slug: "pet-ct", label: "PET/CT" },
 ];
+
+// Rendering, navigation, links and sitemap must agree on supported combinations.
+export const catalogGroups = ["GE", "Siemens", "Toshiba", "Philips"].map((name) => ({
+  name,
+  slug: name.toLowerCase(),
+  modalities: name === "Toshiba" ? modalities.slice(0, 2) : modalities,
+}));
+export const PART_CATEGORY_PATHS = catalogGroups.flatMap((group) =>
+  group.modalities.map(({ slug }) => `/parts/${group.slug}/${slug}`));
+
+export function categoryFor({ oem, modality }) {
+  const group = catalogGroups.find((item) => item.slug === oem);
+  const type = group?.modalities.find((item) => item.slug === modality);
+  return type ? { oem: group.name, modality: type.label } : null;
+}
+
+export const oldCategoryDestinations = new Map([
+  ["/parts/ge/cath-lab", "/parts?modality=Cath%20Lab"],
+  // The source records include both GE and Ge; OEM filters are case-sensitive.
+  ["/parts/ge/r-f", "/parts?modality=R%2FF"],
+  ["/parts/philips/r-f", "/parts?modality=R%2FF"],
+  ["/parts/nan/nan", "/parts"],
+]);
 
 export const CORE_SITEMAP_ENTRIES = [
   { path: "/", changeFrequency: "weekly", priority: 1 },

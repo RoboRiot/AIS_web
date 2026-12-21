@@ -1,5 +1,5 @@
 import { PRODUCTION_SITE_URL } from "./site.config.mjs";
-import { LEGACY_TRAILER_REDIRECTS } from "./app/data/seoRoutes.mjs";
+import { LEGACY_TRAILER_REDIRECTS, oldCategoryDestinations } from "./app/data/seoRoutes.mjs";
 import {
   PHASE_DEVELOPMENT_SERVER,
   PHASE_PRODUCTION_BUILD,
@@ -123,6 +123,11 @@ export default function createNextConfig(phase) {
       return [
         { source: "/about-us", destination: "/about", permanent: true },
         { source: "/ct", destination: "/services/ct-service", permanent: true },
+        ...Array.from(oldCategoryDestinations, ([source, destination]) => ({ source, destination, permanent: true })),
+        // No public listing for the scale; the old latch and new listing disagree on modality.
+        // Offer an exact-PN inquiry, not a permanent assertion of compatibility.
+        { source: "/products/linear-scale-assy-5127674", destination: "/contact?inquiry=parts&pn=5127674", permanent: false },
+        { source: "/products/46-271203p1-latch-set--id-382e3833393139452b3131", destination: "/contact?inquiry=parts&pn=46-271203P1", permanent: false },
         { source: "/product/:slug", destination: "/products/:slug", permanent: true },
         // The old numbered archive is replaced by the searchable catalog.
         { source: "/parts/page/:page([1-9]\\d*)", destination: "/parts", permanent: true },

@@ -1,3 +1,4 @@
+import { categoryFor } from "@/app/data/seoRoutes.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -11,30 +12,6 @@ import styles from "../../search.module.scss";
 import { DEFAULT_SOCIAL_IMAGES } from "@/app/data/siteMetadata";
 
 export const revalidate = 3600;
-
-const oems = {
-  ge: "GE",
-  siemens: "Siemens",
-  toshiba: "Toshiba",
-  philips: "Philips",
-};
-
-const modalities = {
-  mri: "MRI",
-  ct: "CT",
-  "pet-ct": "PET/CT",
-};
-
-const unavailableCombinations = new Set(["toshiba/pet-ct"]);
-
-const categoryFor = (params) => {
-  const oem = oems[params.oem];
-  const modality = modalities[params.modality];
-  if (!oem || !modality || unavailableCombinations.has(`${params.oem}/${params.modality}`)) {
-    return null;
-  }
-  return { oem, modality };
-};
 
 export async function generateMetadata({ params }) {
   params = await params;

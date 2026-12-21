@@ -85,7 +85,7 @@ try {
       const local = new URL(base);
       local.pathname = url.pathname;
       local.search = url.search;
-      const response = await route.fetch({ url: local.href, maxRedirects: 0 });
+      const response = await route.fetch({ url: local.href, maxRedirects: 0, maxRetries: 2 });
       return route.fulfill({ response });
     });
     await page.addInitScript(() => {
@@ -111,8 +111,15 @@ try {
     await page.goto(`${fixtureOrigin}/trailers/mobile-ct-trailer-rental`, { waitUntil: "networkidle" });
     await page.locator('[data-analytics="trailer-hero-availability"]').click();
     await page.waitForURL("**#request");
-    await page.screenshot({ path: path.join(outDir, `trailer-callback-${width}.png`) });
+    await page.waitForFunction(() => {
+      const top = document.getElementById("request")?.getBoundingClientRect().top;
+      return top >= 0 && top <= 151;
+    });
     const form = page.locator('form[data-form-type="trailer_request"]');
+    await form.getByLabel("Name", { exact: true }).click({ trial: true });
+    await form.getByLabel("Callback number", { exact: true }).click({ trial: true });
+    await page.locator('[data-analytics="trailer-mobile-availability"]').waitFor({ state: "hidden" });
+    await page.screenshot({ path: path.join(outDir, `trailer-callback-${width}.png`) });
     assert.equal(await form.locator(":required").count(), 2);
     await form.getByLabel("Name", { exact: true }).fill("QA Test");
     await form.getByLabel("Callback number", { exact: true }).fill("2025550123");
@@ -143,6 +150,7 @@ try {
     console.log(`Contact: ${width}px rental callback without email or message`);
     if (rentalOnly) {
       assert.deepEqual(errors, []);
+      await page.unrouteAll({ behavior: "wait" });
       await context.close();
       continue;
     }
@@ -168,6 +176,7 @@ try {
     assert.equal(await page.getByLabel("OEM part number", { exact: true }).inputValue(), "PX72-07040-2");
     console.log(`Catalog: ${width}px no-result sourcing preserves requested part number`);
     assert.deepEqual(errors, [], `Browser errors at ${width}px`);
+    await page.unrouteAll({ behavior: "wait" });
     await context.close();
   }
 } finally {

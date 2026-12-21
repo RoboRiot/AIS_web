@@ -1,4 +1,5 @@
 import { PRODUCTION_SITE_URL } from "../../site.config.mjs";
+import { categoryFor, oldCategoryDestinations } from "./seoRoutes.mjs";
 import { buildProductIdSuffix, parseProductIdSuffix } from "./productIdSlug.mjs";
 import { cleanCatalogProductName } from "./catalogProductQuality.mjs";
 
@@ -7,7 +8,7 @@ export const BASE_URL = PRODUCTION_SITE_URL;
 const PRODUCT_CODE_PATTERN = /\b(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z0-9-]{4,}\b/gi;
 
 export const cleanText = (value) => {
-  if (!value) return "";
+  if (!value || /^nan$/i.test(String(value).trim())) return "";
   return value
     .toString()
     .replace(/\?/g, " ")
@@ -223,5 +224,7 @@ export const buildPartsCategoryHref = (oem, modality) => {
       : normalizedModality.includes("ct")
         ? "ct"
         : normalizedModality;
-  return oemSlug && modalitySlug ? `/parts/${oemSlug}/${modalitySlug}` : "/parts";
+  const path = `/parts/${oemSlug}/${modalitySlug}`;
+  return categoryFor({ oem: oemSlug, modality: modalitySlug })
+    ? path : oldCategoryDestinations.get(path) || "/parts";
 };

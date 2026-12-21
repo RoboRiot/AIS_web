@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { browserMeasurementConsent, saveMeasurementConsent, MARKETING_CONSENT_EVENT } from "@/app/data/marketingConsent.mjs";
 import { ATTRIBUTION_HISTORY_KEY } from "@/app/data/attributionHistory.mjs";
 import { refreshMarketingAttribution } from "@/components/utils/analytics";
@@ -11,6 +12,7 @@ export default function MarketingPreferences() {
   const [advertising, setAdvertising] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [open, setOpen] = useState(false);
+  const [notice, setNotice] = useState(null);
   const [restricted, setRestricted] = useState(false);
   useEffect(() => {
     let storage;
@@ -23,7 +25,9 @@ export default function MarketingPreferences() {
     setAdvertising(choice.advertising === "granted");
     setAnalytics(choice.analytics === "granted");
     setRestricted(navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true);
-    setOpen(choice.advertising === "unknown" || choice.analytics === "unknown");
+    if (choice.advertising === "unknown" || choice.analytics === "unknown") {
+      setNotice(document.getElementById("measurement-notice"));
+    }
   }, []);
 
   const choose = (next) => {
@@ -33,6 +37,7 @@ export default function MarketingPreferences() {
     } catch { /* Consent must not interrupt browsing. */ }
     const applied = browserMeasurementConsent(window);
     setStatus(applied);
+    setNotice(null);
     setAdvertising(applied.advertising === "granted");
     setAnalytics(applied.analytics === "granted");
     setOpen(false);
@@ -40,9 +45,7 @@ export default function MarketingPreferences() {
     refreshMarketingAttribution();
   };
 
-  return <div className={styles.preferences}>
-    <button type="button" data-analytics-ignore="true" onClick={() => setOpen(true)} aria-expanded={open}>Marketing privacy</button>
-    {open && <section className={styles.panel} aria-label="Marketing measurement preferences">
+  const panel = <section className={styles.panel} aria-label="Marketing measurement preferences">
       <div>
         <h2>Measurement preferences</h2>
         <p>Choose optional measurement. Forms and service work regardless of your choice. No personalized advertising.</p>
@@ -60,8 +63,30 @@ export default function MarketingPreferences() {
         <button type="button" data-analytics-ignore="true" onClick={() => choose({ advertising: "denied", analytics: "denied" })}>Decline all</button>
         {!restricted && <button type="button" data-analytics-ignore="true" className={styles.accept}
           onClick={() => choose({ advertising: advertising ? "granted" : "denied", analytics: analytics ? "granted" : "denied" })}>Save choices</button>}
-        {status.advertising !== "unknown" && status.analytics !== "unknown" && <button type="button" data-analytics-ignore="true" onClick={() => setOpen(false)}>Close</button>}
+        <button type="button" data-analytics-ignore="true" onClick={() => {
+          setAnalytics(status.analytics === "granted");
+          setAdvertising(status.advertising === "granted");
+          setOpen(false);
+        }}>Close</button>
       </div>
-    </section>}
+    </section>;
+
+  return <div className={styles.preferences}>
+    {notice && createPortal(<div className={styles.notice}>
+      {!open && <div className={styles.summary}>
+        <span>Allow optional cookies for analytics and ad measurement?</span>
+        <div className={styles.actions}>
+          <button type="button" data-analytics-ignore="true" onClick={() => setOpen(true)}>Customize</button>
+          <button type="button" data-analytics-ignore="true" onClick={() => choose({ analytics: "denied", advertising: "denied" })}>Decline all</button>
+          <button type="button" data-analytics-ignore="true" onClick={() => choose({ analytics: "granted", advertising: "granted" })}>Allow all</button>
+        </div>
+      </div>}
+      {open && panel}
+    </div>, notice)}
+    <button type="button" data-analytics-ignore="true" onClick={() => {
+      setNotice(null);
+      setOpen(true);
+    }} aria-expanded={open && !notice}>Marketing privacy</button>
+    {!notice && open && panel}
   </div>;
 }

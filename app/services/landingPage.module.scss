@@ -1645,8 +1645,13 @@
 }
 
 @media (max-width: $breakpoint_mobile_portrait) {
-  // Keep Google's badge visible, above the trailer-only fixed controls.
-  :global(body):has(.mobileActionBar) :global(.grecaptcha-badge) {
+  .quickInquirySection[data-form-visible="true"] ~ .mobileActionBar,
+  .quickInquirySection:focus-within ~ .mobileActionBar {
+    display: none;
+  }
+
+  // Keep the badge above the fixed controls only while the bar is visible.
+  :global(body):has(.mobileActionBar):not(:has(.quickInquirySection[data-form-visible="true"], .quickInquirySection:focus-within)) :global(.grecaptcha-badge) {
     bottom: calc(86px + env(safe-area-inset-bottom)) !important;
   }
 

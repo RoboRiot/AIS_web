@@ -12,10 +12,22 @@ const verifiedRecords = {
   "782a42ec330f": ["2256729", "GE", "CT"],
 };
 
+const namedCtParts = new Map([
+  ["temp-50", ["46-321056G1", "Stationary Buffer"]],
+  ["temp-52", ["46288512G1", "Gentry I/O Board"]],
+  ["dc6656cc138a", ["46-321053P1", "Stationary Terminal"]],
+]);
+
 export const getVerifiedLegacyMetadata = (product = {}) => {
   // Research and source links are recorded in docs/product-url-research-2026-09-16.md.
   const id = String(product.id);
   const pn = String(product.PN || "").trim().toUpperCase();
+  const named = namedCtParts.get(id);
+  if (named && product.OEM === "GE" && product.Modality === "CT" &&
+      (!pn || pn === named[0]) && product.Name === named.join(" ") &&
+      String(product.Description || "").startsWith(named.join(" "))) {
+    return { PN: named[0], Description: `${product.Name} for GE CT. Contact AIS to confirm compatibility, availability and pricing.` };
+  }
   // Exact GE listing: services.gehealthcare.com/gehcstorefront/p/5371622-50.
   // Repair this imported record only, without changing inventory or visibility.
   if (id === "8d681b73850a" && pn === "5371622-50" &&

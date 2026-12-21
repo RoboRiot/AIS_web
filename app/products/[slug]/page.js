@@ -36,9 +36,11 @@ const getProductBySlug = cache(unstable_cache(async (slug) => {
     if (product && isCampaignReadyProduct(product)) return product;
   }
 
-  const product = await fetchProductBySlug(nameSlug) || await fetchProductByLegacySlug(nameSlug);
-  return product && isCampaignReadyProduct(product) ? product : null;
-}, ["public-product-resolution-v9"], { revalidate: 900 }));
+  const product = await fetchProductBySlug(nameSlug);
+  if (product && isCampaignReadyProduct(product)) return product;
+  // A stale incomplete import must not shadow a reviewed, identity-checked alias.
+  return fetchProductByLegacySlug(nameSlug);
+}, ["public-product-resolution-v10"], { revalidate: 900 }));
 
 const getLegacyGroup = cache(async (slug) => {
   if (!Object.hasOwn(legacyProductGroups, slug)) return null;
@@ -244,7 +246,7 @@ export default async function ProductSeoPage({ params }) {
                 and related replacement options for {manufacturer || "medical imaging"} {modality || "equipment"} systems.
               </p>
               <p>
-                Browse more <Link href={categoryHref}>{[manufacturer, modality].filter(Boolean).join(" ") || "medical imaging"} parts</Link> or learn about{" "}
+                Browse more <Link href={categoryHref}>{categoryHref === "/parts" ? "medical imaging" : [manufacturer, modality].join(" ")} parts</Link> or learn about{" "}
                 <Link href="/services">MRI, CT, and PET/CT service support</Link>.
               </p>
             </div>

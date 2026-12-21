@@ -1,17 +1,31 @@
-.preferences {
-  padding: 12px 24px;
+@import "../../styles/variables";
+
+.preferences, .notice {
+  padding: 12px;
   background: #fff;
   color: #202124;
   text-align: center;
   button { cursor: pointer; font: inherit; font-size: 14px; letter-spacing: 0; }
   > button { border: 0; background: transparent; color: #345b80; text-decoration: underline; }
 }
+.notice {
+  // Leave the header's existing space above page content; scroll with the page.
+  position: relative;
+  top: 140px;
+  background: #f2f6fb;
+  border-bottom: 1px solid #d7dfe9;
+  @media (max-width: $breakpoint_tablet) { top: 82px; }
+}
+.summary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+}
 .panel {
-  position: fixed;
-  z-index: 1000;
-  bottom: 16px;
-  left: 16px;
-  right: 16px;
   max-width: 880px;
   margin: auto;
   background: #fff;
@@ -23,8 +37,6 @@
   display: flex;
   gap: 20px;
   align-items: center;
-  max-height: 70vh;
-  overflow: auto;
   h2 { font-size: 18px; line-height: 1.4; margin: 0 0 6px; letter-spacing: 0; }
   p { font-size: 14px; line-height: 1.5; margin: 0; }
 }
@@ -33,7 +45,8 @@
   gap: 8px;
   flex-shrink: 0;
   flex-wrap: wrap;
-  button { padding: 10px 16px; border: 1px solid #81909e; background: #fff; color: #202124; border-radius: 4px; }
+  justify-content: center;
+  button { padding: 9px 12px; min-height: 42px; border: 1px solid #81909e; background: #fff; color: #202124; border-radius: 4px; }
   .accept { background: #176aab; color: #fff; border-color: #176aab; }
 }
 .option {
@@ -46,19 +59,11 @@
   input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
 }
 @media (max-width: 680px) {
-  .panel { flex-direction: column; align-items: stretch; gap: 12px; bottom: 8px; left: 8px; right: 8px; padding: 14px; }
-  .actions { justify-content: flex-end; }
+  .panel { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+  .actions { gap: 5px; button { padding-inline: 8px; } }
 }
 
-@media (max-width: 999px) {
-  // The collapsed reCAPTCHA tab occupies the rightmost 70px of the viewport.
-  :global(body:has(.grecaptcha-badge)) .actions {
-    padding-right: 56px;
-  }
-}
-
-@media (max-width: 380px) {
-  :global(body:has(.grecaptcha-badge)) .actions button {
-    padding-inline: 12px;
-  }
+@media (max-width: 600px) {
+  .preferences { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+  .panel, .notice { scroll-margin-top: 84px; }
 }
